@@ -102,15 +102,39 @@ def streaming_latency() -> DataFrame:
 
 
 if spark.conf.get("enable_power_bi_push", "false").lower() == "true":
+    PBI_EVENTS = table_name(OPS, "stream_pbi_events")
+
+    @dp.table(
+        name=PBI_EVENTS,
+        comment="Sự kiện đã loại trùng để tính số đếm tạm theo phút cho Instacart Live.",
+    )
+    def stream_pbi_events() -> DataFrame:
+        return deduped_events().select(
+            F.date_trunc("minute", "_enqueued_ts").alias("minute"),
+            F.size("items").alias("item_count"),
+        )
+
+    def pbi_minute_totals(batch: DataFrame, events: DataFrame) -> DataFrame:
+        # Tính lại tổng từng phút có dữ liệu mới để nhiều micro-batch trong cùng phút
+        # và các lần gửi lại đều cho giá trị tích lũy.
+        minutes = batch.select("minute").distinct()
+        return (
+            events.join(minutes, "minute", "left_semi")
+            .groupBy("minute")
+            .agg(F.count("*").alias("orders"), F.sum("item_count").alias("items"))
+            .selectExpr("unix_seconds(minute) AS minute_epoch", "orders", "items")
+            .orderBy("minute_epoch")
+        )
 
     @dp.foreach_batch_sink(name="pbi_push")
     def pbi_push(df: DataFrame, _batch_id: int) -> None:
         from pyspark.dbutils import DBUtils
 
-        rows = df.selectExpr("unix_seconds(minute) AS minute_epoch", "orders", "items").orderBy("minute_epoch")
-        url = DBUtils(df.sparkSession).secrets.get("kv", "pbi-push-url")
+        session = df.sparkSession
+        rows = pbi_minute_totals(df, session.table(PBI_EVENTS))
+        url = DBUtils(session).secrets.get("kv", "pbi-push-url")
         push_kpi_rows(rows.toLocalIterator(), url)
 
-    @dp.append_flow(target="pbi_push", name="kpi_to_pbi")
-    def kpi_to_pbi() -> DataFrame:
-        return spark.readStream.option("startingVersion", "latest").table(table_name(GOLD, "stream_kpi_1m"))
+    @dp.append_flow(target="pbi_push", name="pbi_events_to_sink")
+    def pbi_events_to_sink() -> DataFrame:
+        return spark.readStream.option("startingVersion", "latest").table(PBI_EVENTS)
