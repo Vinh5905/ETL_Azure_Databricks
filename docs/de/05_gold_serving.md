@@ -239,13 +239,20 @@ và xác nhận Power BI nhận được phạm vi phòng ban đúng. Chỉ ghi 
 từ `gold.bi_user_access` vào issue. P4 có thêm vai `ds`, nên P1 dùng `sp-test-bi`
 để xác minh quyền đọc Gold và Silver của riêng vai `bi` theo mục dưới.
 
-#### Kiểm điều kiện thử quyền BI trên Sub D
+#### Đối soát AD-DE-23 trên prod Sub D
 
-Ngày 28/11/2026, warehouse serverless `wh-instacart-bi` đã có trên Sub D.
-`instacart.silver.orders_batch` đã tồn tại, còn schema `instacart.gold` chưa có
-bảng phục vụ BI trên phiên P2 kiểm tra. Quyền hiệu lực trả về cho phiên P2 là
-`ALL_PRIVILEGES` trên cả hai schema. Phiên P2 thiếu quyền `CAN_MANAGE` để đọc ACL
-của warehouse.
+Ngày 28/11/2026, G4 prod đạt 4/4 trên Databricks run `710896176146630` sau #283.
+[Chi tiết và statement ID trên #59](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/59#issuecomment-7242636704).
+
+| Kiểm tra | Kết quả prod |
+|---|---:|
+| `count(*)` của `fact_order_lines` | 33.819.106 |
+| `sum(items)` của `department_sales` | 33.819.106 |
+| `product_360`, số dòng và số sản phẩm phân biệt | 49.688 / 49.688 |
+| `dim_department`, số mã phân biệt và `max(n)` | 21 / 1 |
+| `bi_user_access`, số người và số ngành | 2 / 2 |
+
+Gold đủ dữ liệu để thử quyền trên `wh-instacart-bi`. P1 đã thử bằng `sp-test-bi` ngày 29/11: kết quả ở bảng cuối mục này.
 
 [Terraform](../../infra/envs/30-databricks.tfvars) gán vai `bi` cho P4, đồng thời
 P4 có vai `ds`. Stack áp dụng hợp quyền theo từng thành viên. Vai `bi` có
@@ -265,6 +272,14 @@ Gold phải chạy thành công. Silver phải trả lỗi phân quyền như `P
 hoặc `INSUFFICIENT_PERMISSIONS`. Lưu statement ID và trạng thái vào
 [#59](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/59).
 Thử xong, P1 đặt `enable_bi_test_sp = false`.
+
+Kết quả ngày 29/11 trên Sub D
+([#59](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/59#issuecomment-7250683300)):
+
+| Câu lệnh | Statement ID | Kết quả |
+|---|---|---|
+| Gold `department_sales` | `01f1ebad-6a56-1c8d-924c-0babaf1b5cf2` | `SUCCEEDED` |
+| Silver `orders_batch` | `01f1ebad-6f63-1544-a355-44bd798ece6d` | `INSUFFICIENT_PERMISSIONS` (thiếu `USE SCHEMA` trên `instacart.silver`) |
 
 ## 5. Tối ưu lưu trữ và đọc/ghi (rubric 3.1, 3.4)
 
@@ -346,5 +361,5 @@ Với SCD1, lưu thêm `num_upserted_rows` để nhận diện lượt nạp có
 
 - [ ] Các truy vấn ở mục 4 đều đạt.
 - [ ] `SELECT * FROM instacart.ops.benchmark_results` có 4 định dạng × 3 lần.
-- [ ] P4 (vai `bi`) đọc được `gold.*` qua warehouse. Không có tài khoản chỉ mang vai `bi` (P4 còn vai `ds`, được đọc silver), nên kiểm phần chặn bằng `SHOW GRANTS ON SCHEMA instacart.silver`: không có grant nào dành riêng cho vai `bi` (bảng quyền ở devops/05 bước 5).
+- [x] Vai `bi` đọc được `gold.*` qua warehouse, đọc silver bị chặn. Không thành viên nào chỉ mang vai `bi` (P4 còn vai `ds`, được đọc silver), nên kiểm bằng SP `sp-test-bi`: đạt ngày 29/11, statement ID ở mục 4.2.
 - [ ] `gold.bi_user_access` có ít nhất 2 người, ở 2 department khác nhau.

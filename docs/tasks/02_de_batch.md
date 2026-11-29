@@ -801,9 +801,11 @@ pl_master 02:00 chạy CDC → OFF → job Databricks; Databricks chỉ chạy k
 
 **Xong khi**
 
-- [ ] pl_master chạy xanh trọn chuỗi
-- [ ] ops.pipeline_runs hoặc job run có adf_run_id khớp RunId của ADF
-- [ ] Activity Databricks không chạy khi CDC lỗi
+- [x] `pl_master` chạy xanh trọn chuỗi qua ADF Recovery.
+- [x] `ops.pipeline_runs` và job run có `adf_run_id` khớp RunId của ADF.
+- [x] Activity Databricks không chạy khi CDC lỗi.
+
+[Bằng chứng nghiệm thu prod](../de/06_van_hanh_chay_lai.md#nghiệm-thu-ad-de-19-trên-prod-sub-d).
 
 ### AD-DE-20
 
@@ -860,7 +862,7 @@ Chốt G3 phía DE: ds_data v1 và file txt cho cụm Hadoop local sẵn sàng t
 
 1. Viết src/tasks/ds_prepare/export_txt.py (3 cấp × 4 quy mô, assert số dòng, manifest ghi sau cùng)
 2. Viết src/tasks/ds_prepare/04_check.sql
-3. Viết bundles/resources/jobs_ds.yml phần ds_prepare (không lịch, max_concurrent_runs 1)
+3. Viết bundles/resources/jobs_ds_prepare.yml cho ds_prepare (không lịch, max_concurrent_runs 1)
 4. Chạy job với data_version v1 khi checklist G3 đạt
 5. Ghi số liệu vào bảng ở de/08 §7, báo P4 và ghi ngày tạo v1 vào ds/00 §5
 
@@ -868,16 +870,18 @@ Chốt G3 phía DE: ds_data v1 và file txt cho cụm Hadoop local sẵn sàng t
 
 - src/tasks/ds_prepare/export_txt.py
 - src/tasks/ds_prepare/04_check.sql
-- bundles/resources/jobs_ds.yml
+- bundles/resources/jobs_ds_prepare.yml
 - Bảng ds_data.* v1
 - /Volumes/instacart/ds_data/exports/v1/ + _manifest.json
 
 **Xong khi**
 
-- [ ] Task check xanh
-- [ ] _manifest.json đủ 3 cấp × 4 quy mô
-- [ ] P4 (vai ds, không thuộc de) đọc được ds_data và exports; INSERT báo PERMISSION_DENIED
-- [ ] Chạy lại job với v1 không đổi dữ liệu
+- [x] Task `check` xanh trên prod
+- [x] `_manifest.json` prod đủ 3 cấp × 4 quy mô
+- [x] P4 dùng vai `ds` từ sandbox đọc được `ds_data` và `exports`; `INSERT` báo `PERMISSION_DENIED`.
+- [x] Chạy lại job với `v1` giữ nguyên dữ liệu và 12 số đếm manifest.
+
+[Bằng chứng nghiệm thu prod](../de/08_du_lieu_cho_ds.md#đối-chiếu-khi-chạy-lại-v1-trên-prod).
 
 ### AD-DE-22
 
@@ -938,9 +942,11 @@ Power BI chỉ đọc bảng nhỏ đã tổng hợp: kpi_daily, kpi_by_dow_hour
 
 **Xong khi**
 
-- [ ] sum(items) của department_sales = count(*) của fact_order_lines
-- [ ] product_360 đúng 49.688 dòng
-- [ ] P4 (vai bi) đọc được gold.* qua warehouse; SHOW GRANTS ON SCHEMA instacart.silver không có grant riêng cho vai bi (P4 còn vai ds nên đọc được silver)
+- [x] `sum(items)` của `department_sales` bằng `count(*)` của `fact_order_lines` (33.819.106).
+- [x] `product_360` đúng 49.688 dòng.
+- [x] P1 dùng `sp-test-bi` đọc được `gold.*` qua warehouse và bị từ chối khi đọc `silver.*` (đạt ngày 29/11, statement ID ở [de/05 mục 4.2](../de/05_gold_serving.md#42-nghiệm-thu-bảng-phục-vụ-bi-ad-de-23)).
+
+[Bằng chứng đối soát G4 prod](../de/05_gold_serving.md#đối-soát-ad-de-23-trên-prod-sub-d).
 
 ### AD-DE-24
 

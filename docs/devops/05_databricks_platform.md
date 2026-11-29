@@ -256,8 +256,11 @@ resource "databricks_grants" "gold" {
 
 > **SP thử vai `bi` (AD-DE-23, #59).** Tiêu chí của #59 cần một danh tính chỉ có vai `bi`: đọc được `gold`, còn đọc `silver` thì bị chặn. Không thành viên nào chỉ có vai `bi` (P4 có thêm `ds`, mà `ds` đọc được `silver`), nên stack có SP `sp-test-bi`, bật bằng `enable_bi_test_sp` trong `infra/envs/30-databricks.tfvars`.
 > - SP do Databricks quản lý, không có app registration trên Entra. Quyền lấy đúng cột `bi` của `local.role_privileges`: `USE_CATALOG` trên catalog, `USE_SCHEMA` + `SELECT` trên `gold` và `ops`, cộng `CAN_USE` trên `wh-instacart-bi`.
+> - Quyền tạo secret: tạo OAuth secret cho SP cần vai **Service Principal Manager** trên chính SP đó, workspace admin không đủ (tab Secrets báo không có quyền). Stack cấp vai này cho CI (người tạo SP) và P1 bằng `databricks_access_control_rule_set.bi_test`, cũng bật theo `enable_bi_test_sp`. Account ID trong tên rule set đọc từ `/.well-known/databricks-config` của workspace (provider `http`), không đưa vào repo.
 > - Cách thử: P1 vào **Settings → Identity and access → Service principals → `sp-test-bi` → Secrets**, tạo một OAuth secret ngắn hạn, rồi tạo profile CLI tạm (`host`, `client_id` = application ID của SP, `client_secret`) chỉ trên máy mình. Dùng profile đó chạy hai statement ở [de/05](../de/05_gold_serving.md) trên `wh-instacart-bi`, rồi ghi statement ID vào #59.
-> - Thử xong: xóa OAuth secret và profile tạm, đặt `enable_bi_test_sp = false` trong một PR để gỡ SP cùng các grant.
+>   - Hộp thoại tạo secret bắt chọn scope. Chọn **Other APIs → `sql`**; secret nhận scope `sql:read:restricted-query`, nên profile phải có `scopes = sql:read:restricted-query` (mặc định CLI xin `all-apis` và bị từ chối).
+>   - Profile phải có `auth_type = oauth-m2m`. Thiếu dòng này mà secret rỗng hoặc sai thì CLI lặng lẽ dùng `az login` của người chạy, kết quả kiểm sai. Chạy `databricks current-user me -p <profile>` trước: phải ra application ID của SP.
+> - Thử xong: xóa OAuth secret và profile tạm, đặt `enable_bi_test_sp = false` trong một PR để gỡ SP cùng các grant. Đã làm ngày 29/11, kết quả ở [de/05 §4.2](../de/05_gold_serving.md#42-nghiệm-thu-bảng-phục-vụ-bi-ad-de-23) và #59.
 > - Không đưa client secret vào file, issue hay PR.
 
 > `databricks_grants` là **có thẩm quyền tuyệt đối**: nó ghi đè mọi grant không khai báo. Vì vậy mọi quyền trên một securable phải nằm trong **một** khối duy nhất.
@@ -468,7 +471,8 @@ AD-DE-01 đã bỏ các task Python tạm. Đến AD-DE-08 khai báo pipeline, r
 
 | File | Tài nguyên DAB | Chi tiết |
 |---|---|---|
-| `resources/jobs_ds.yml` | Job `ds_prepare` (DE), `ds_benchmark`, `ds_champion` (DS) | [de/08 §6](../de/08_du_lieu_cho_ds.md), [ds/04 §5](../ds/04_thuc_nghiem_danh_gia.md) |
+| `resources/jobs_ds_prepare.yml` | Job `ds_prepare` (DE) | [de/08 §6](../de/08_du_lieu_cho_ds.md) |
+| `resources/jobs_ds.yml` | Job `ds_benchmark`, `ds_ingest_local`, `ds_champion` (DS) | [ds/04 §5](../ds/04_thuc_nghiem_danh_gia.md) |
 | `resources/mlflow_ds.yml` | `experiments.instacart_ds` (`/Shared/instacart-ds`) | [ds/05 §1](../ds/05_mlflow_serving_bao_cao.md) |
 | `serving/resources/serving_ds.yml` | `model_serving_endpoints.basket_rules`, biến `champion_version` | [ds/05 §3.1](../ds/05_mlflow_serving_bao_cao.md) |
 
@@ -482,7 +486,21 @@ variables:
 
 Workflow `de-deploy` tra `func_sp_application_id` bằng `az identity show -g rg-instacart-core -n id-func-recommend` rồi đặt `BUNDLE_VAR_func_sp_application_id`, giá trị được che trong log. Không cần thêm secret, và vẫn đúng khi dựng lại `10-core` ở subscription khác. Bundle endpoint riêng yêu cầu truyền biến này khi deploy.
 
-Target `sandbox` (host của workspace Sub C) thêm khi `90-sandbox` đã dựng (AD-OPS-29). Sub C phải cùng region và cùng tenant với workspace chính để dùng chung metastore ([03 §5](03_terraform_azure.md)). Target này chỉ deploy job DS.
+Target `sandbox` nằm trong bundle riêng `bundles/sandbox/` (AD-OPS-30), vì `include` của bundle chính áp cho mọi target nên không tách riêng job DS được. Sub C phải cùng region và cùng tenant với workspace chính để dùng chung metastore ([03 §5](03_terraform_azure.md)); 90-sandbox đã dựng ngày 28/11 (AD-OPS-29).
+
+- Bundle `instacart-ds-sandbox` chỉ nạp `resources/jobs_ds.yml` (job DS), không nạp pipeline hay job DE. Job `ds_prepare` của DE tách sang `resources/jobs_ds_prepare.yml` để không bị kéo theo.
+- Workspace sandbox không có policy, warehouse hay SP CI của `30-databricks`, nên bundle này không dùng lookup:
+  - `ds_policy_id` mặc định để trống: máy, runtime và single-node đã khai đủ trong `jobs_ds.yml`, quota vCPU là của Sub C.
+  - `warehouse_id` bắt buộc truyền vào: ID serverless warehouse trong workspace sandbox.
+- Host lấy từ profile của P4, không ghi URL workspace vào repo. Target ở mode development, chạy bằng chính P4.
+- CI không có quyền trên Sub C, nên chỉ `pr-checks` validate bundle này trên workspace chính (cú pháp, biến, đường dẫn). P4 tự deploy:
+
+```bash
+cd bundles/sandbox
+databricks bundle deploy -t sandbox --profile <profile sandbox> --var warehouse_id=<id warehouse sandbox>
+```
+
+Bundle chính vẫn nạp `jobs_ds.yml`, nên job DS vẫn có mặt ở workspace chính, nhưng không được chạy ở đó ([ds/04 §5.2](../ds/04_thuc_nghiem_danh_gia.md)).
 
 ```yaml
 # bundles/resources/jobs_batch.yml ở G0; nội dung job thật bổ sung ở AD-DE-18
