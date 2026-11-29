@@ -18,3 +18,14 @@ variable "triggers_on" {
   type        = bool
   default     = false
 }
+
+variable "trigger_end_time" {
+  description = "Thời điểm tr_master_daily ngừng gọi pl_master (RFC3339, ví dụ 2026-11-30T05:00:00Z). null = chạy hằng ngày không giới hạn."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.trigger_end_time == null || can(timeadd(var.trigger_end_time, "0s"))
+    error_message = "trigger_end_time phải là thời điểm RFC3339, ví dụ 2026-11-30T05:00:00Z."
+  }
+}
