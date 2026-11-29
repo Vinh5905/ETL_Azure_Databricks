@@ -1,0 +1,34 @@
+table latency_st09
+
+	column scenario
+		dataType: string
+		sourceColumn: scenario
+		summarizeBy: none
+
+	column replay_run_id
+		dataType: string
+		sourceColumn: replay_run_id
+		summarizeBy: none
+
+	column p50_seconds
+		dataType: double
+		sourceColumn: p50_seconds
+		summarizeBy: none
+		isHidden
+
+	column p95_seconds
+		dataType: double
+		sourceColumn: p95_seconds
+		summarizeBy: none
+		isHidden
+
+	partition latency_st09 = m
+		mode: import
+		source =
+			#table (
+			    type table [scenario = text, replay_run_id = text, p50_seconds = number, p95_seconds = number],
+			    {
+			        {"Cùng vùng", "st09-same-20261129-01", 2.165, 7.100},
+			        {"Khác vùng", "st09-cross-20261129-01", 2.191, 6.377}
+			    }
+			)
