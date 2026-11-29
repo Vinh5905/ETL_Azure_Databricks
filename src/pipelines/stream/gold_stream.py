@@ -1,15 +1,19 @@
 """Tổng hợp Gold theo thời điểm Event Hubs nhận bản tin và đo độ trễ từng chặng."""
 
+import logging
+
 from pyspark import pipelines as dp
 from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from common.dq import EVENT_RULES
+from common.power_bi_push import PowerBiPushError, push_kpi_rows
 
 spark = SparkSession.active()
 CATALOG = spark.conf.get("catalog")
 GOLD = spark.conf.get("gold")
 OPS = spark.conf.get("ops")
+LOGGER = logging.getLogger(__name__)
 
 
 def table_name(schema: str, name: str) -> str:
@@ -98,3 +102,50 @@ def streaming_latency() -> DataFrame:
             F.lit(spark.conf.get("dbx_region", "unknown")).alias("dbx_region"),
         )
     )
+
+
+if spark.conf.get("enable_power_bi_push", "false").lower() == "true":
+    PBI_EVENTS = table_name(OPS, "stream_pbi_events")
+
+    @dp.table(
+        name=PBI_EVENTS,
+        comment="Sự kiện đã loại trùng để tính số đếm tạm theo phút cho Instacart Live.",
+    )
+    def stream_pbi_events() -> DataFrame:
+        return deduped_events().select(
+            F.date_trunc("minute", "_enqueued_ts").alias("minute"),
+            F.size("items").alias("item_count"),
+        )
+
+    def pbi_minute_totals(batch: DataFrame, events: DataFrame) -> DataFrame:
+        # Phút mới nhất phải đến Card sau các phút cũ có sự kiện tới trễ.
+        touched_minutes = batch.select("minute").distinct()
+        batch_marker = touched_minutes.select(F.lit(True).alias("has_events")).limit(1)
+        latest_minute = events.agg(F.max("minute").alias("minute")).crossJoin(batch_marker).select("minute")
+        minutes = touched_minutes.unionByName(latest_minute).distinct()
+        return (
+            events.join(minutes, "minute", "left_semi")
+            .groupBy("minute")
+            .agg(F.count("*").alias("orders"), F.sum("item_count").alias("items"))
+            .selectExpr("unix_seconds(minute) AS minute_epoch", "orders", "items")
+            .orderBy("minute_epoch")
+        )
+
+    @dp.foreach_batch_sink(name="pbi_push")
+    def pbi_push(df: DataFrame, batch_id: int) -> None:
+        from pyspark.dbutils import DBUtils
+
+        session = df.sparkSession
+        # Lakeflow dùng file-based collect trong ForeachBatch. Chỉ thu các tổng theo phút.
+        rows = pbi_minute_totals(df, session.table(PBI_EVENTS)).collect()
+        if not rows:
+            return
+        url = DBUtils(session).secrets.get("kv", "pbi-push-url")
+        try:
+            push_kpi_rows(rows, url)
+        except PowerBiPushError as error:
+            LOGGER.warning("Bỏ qua POST Power BI ở batch %s: %s", batch_id, error)
+
+    @dp.append_flow(target="pbi_push", name="pbi_events_to_sink")
+    def pbi_events_to_sink() -> DataFrame:
+        return spark.readStream.option("startingVersion", "latest").table(PBI_EVENTS)
