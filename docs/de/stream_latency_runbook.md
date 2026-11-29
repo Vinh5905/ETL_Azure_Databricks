@@ -8,8 +8,8 @@ So sánh `ms_eh_to_bronze` của hai lượt trên workspace Databricks Sub D �
 ## Chuẩn bị và bàn giao
 
 - Quyền bật/tắt tay trên Sub B đã được kiểm trong lượt G3 ngày 28/11/2026.
-  Nghiệm thu AD-OPS-24 còn chờ bằng chứng cron xóa một namespace đang bật.
-  [Kết quả G3](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/131#issuecomment-7236865031) · [Đối chiếu AD-OPS-24](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/26#issuecomment-7238077600)
+  AD-OPS-24 đã đóng sau khi đối chiếu workflow tắt hằng đêm.
+  [Kết quả G3](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/131#issuecomment-7236865031) · [AD-OPS-24](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/26)
 - Thống nhất với P1 về thời gian đo, hub `orders-stream` ở region Databricks,
   SAS Send và tên secret SAS Listen riêng trong scope `kv`. Chỉ bắt đầu phép
   so sánh khi có cả hai cấu hình hub và giữ cùng điều kiện gửi cho hai lượt.
@@ -56,10 +56,8 @@ lặp lại với run ID mới.
 
 | Lượt | Run ID | Số sự kiện | p50 EH → Bronze (ms) | p95 EH → Bronze (ms) |
 |---|---|---:|---:|---:|
-| A · khác region | Chờ chạy | | | |
-| B · cùng region | Chờ chạy | | | |
+| A · khác region | `st09-cross-20261129-01` | 1.000 | 2.191 | 6.377 |
+| B · cùng region | `st09-same-20261129-01` | 1.000 | 2.165 | 7.100 |
 
-Đưa kết quả và ảnh vào `docs/de/evidence/ad-st-09/`. Ghi chênh lệch A trừ B
-cho p50 và p95, cùng số mẫu và điều kiện chạy. Chỉ số này gồm cả thời gian
-chờ micro-batch, vì thế diễn giải theo hai lượt đã đo. Kèm bằng chứng
-pipeline đã về triggered và trạng thái tài nguyên sau buổi đo.
+[Kết quả nghiệm thu ngày 29/11/2026](evidence/ad-st-09/2026-11-29-region-latency.md)
+có biểu đồ, chênh lệch A trừ B, số mẫu và trạng thái pipeline sau buổi đo.
