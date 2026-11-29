@@ -8,4 +8,11 @@ role DeptManager
 					bi_user_access[user_email] = USERPRINCIPALNAME ()
 				)
 
+	tablePermission dim_aisle =
+			dim_aisle[department_id]
+				IN CALCULATETABLE (
+					VALUES ( bi_user_access[department_id] ),
+					bi_user_access[user_email] = USERPRINCIPALNAME ()
+				)
+
 	tablePermission bi_user_access = bi_user_access[user_email] = USERPRINCIPALNAME ()
