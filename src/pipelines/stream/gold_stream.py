@@ -115,9 +115,11 @@ if spark.conf.get("enable_power_bi_push", "false").lower() == "true":
         )
 
     def pbi_minute_totals(batch: DataFrame, events: DataFrame) -> DataFrame:
-        # Tính lại tổng từng phút có dữ liệu mới để nhiều micro-batch trong cùng phút
-        # và các lần gửi lại đều cho giá trị tích lũy.
-        minutes = batch.select("minute").distinct()
+        # Phút mới nhất phải đến Card sau các phút cũ có sự kiện tới trễ.
+        touched_minutes = batch.select("minute").distinct()
+        batch_marker = touched_minutes.select(F.lit(True).alias("has_events")).limit(1)
+        latest_minute = events.agg(F.max("minute").alias("minute")).crossJoin(batch_marker).select("minute")
+        minutes = touched_minutes.unionByName(latest_minute).distinct()
         return (
             events.join(minutes, "minute", "left_semi")
             .groupBy("minute")

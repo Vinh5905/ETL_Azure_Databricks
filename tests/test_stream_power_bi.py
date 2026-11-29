@@ -42,9 +42,6 @@ def test_pipeline_does_not_register_sink_when_disabled(load_pipeline, options):
 def test_sink_reads_new_events_and_loads_secret_at_batch_time(load_pipeline, monkeypatch):
     secrets = Mock()
     push = Mock()
-    expressions = Mock()
-    monkeypatch.setattr("pyspark.sql.functions.count", expressions.count)
-    monkeypatch.setattr("pyspark.sql.functions.sum", expressions.sum)
     monkeypatch.setitem(sys.modules, "pyspark.dbutils", SimpleNamespace(DBUtils=Mock(return_value=secrets)))
     monkeypatch.setattr(power_bi_push, "push_kpi_rows", push)
     definitions, spark, dp = load_pipeline(enable_power_bi_push="true")
@@ -60,17 +57,17 @@ def test_sink_reads_new_events_and_loads_secret_at_batch_time(load_pipeline, mon
 
     batch = Mock()
     snapshot = batch.sparkSession.table.return_value
-    totals = snapshot.join.return_value.groupBy.return_value.agg.return_value
-    iterator = totals.selectExpr.return_value.orderBy.return_value.toLocalIterator.return_value
+    totals = Mock()
+    monkeypatch.setitem(definitions["pbi_push"].__globals__, "pbi_minute_totals", totals)
+    iterator = totals.return_value.toLocalIterator.return_value
     definitions["pbi_push"](batch, 3)
     batch.sparkSession.table.assert_called_once_with(events_table)
-    snapshot.join.assert_called_once_with(batch.select.return_value.distinct.return_value, "minute", "left_semi")
-    totals.selectExpr.assert_called_once_with("unix_seconds(minute) AS minute_epoch", "orders", "items")
+    totals.assert_called_once_with(batch, snapshot)
     secrets.secrets.get.assert_called_once_with("kv", "pbi-push-url")
     push.assert_called_once_with(iterator, secrets.secrets.get.return_value)
 
 
-def test_micro_batches_republish_totals_only_for_minutes_with_new_events(load_pipeline, spark):
+def test_late_events_republish_the_latest_minute_last(load_pipeline, spark):
     definitions, _, _ = load_pipeline(enable_power_bi_push="true")
     totals = definitions["pbi_minute_totals"]
     minute = datetime(2026, 11, 29, 7, 5, tzinfo=UTC)
@@ -83,6 +80,7 @@ def test_micro_batches_republish_totals_only_for_minutes_with_new_events(load_pi
         (int(minute.timestamp()), 2, 6),
         (int(other_minute.timestamp()), 1, 20),
     ]
-    expected = [(int(minute.timestamp()), 4, 10)]
+    expected = [(int(minute.timestamp()), 4, 10), (int(other_minute.timestamp()), 1, 20)]
     assert [tuple(row) for row in totals(next_batch, snapshot).collect()] == expected
     assert [tuple(row) for row in totals(next_batch, snapshot).collect()] == expected
+    assert totals(next_batch.limit(0), snapshot).count() == 0
