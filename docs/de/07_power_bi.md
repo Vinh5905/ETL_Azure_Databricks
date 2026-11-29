@@ -151,7 +151,8 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 - `Pair Count as P2` dùng quan hệ hoạt động từ `product_360` tới `pair_partner` để giữ bộ lọc RLS.
 
 **Phạm vi:**
-- `kpi_daily` và `kpi_by_dow_hour` không có cột department nên **không** bị RLS lọc. Ghi rõ trong báo cáo: trang Tổng quan là số toàn hệ thống.
+- Các thẻ KPI và biểu đồ Tổng quan lấy số toàn hệ thống từ `kpi_daily`. Ma trận Thời gian mua lấy số toàn hệ thống từ `kpi_by_dow_hour`. Bảng sản phẩm trên Tổng quan chịu RLS theo ngành, giống bảng sản phẩm trên trang Danh mục.
+- `pair_partner` được lọc theo sản phẩm đang xem (`product_id`). DeptManager vẫn có thể thấy tên sản phẩm đi kèm thuộc ngành khác (`partner_id`) và các chỉ số của cặp. Nhóm chấp nhận phạm vi này để bảng mua kèm đủ ngữ cảnh.
 - Nếu muốn lọc cả các trang đó, phải thêm `department_id` vào grain của hai bảng ở [05 §2.2](05_gold_serving.md).
 
 **Kiểm tra:**
