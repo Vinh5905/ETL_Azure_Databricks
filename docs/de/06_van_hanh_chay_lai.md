@@ -395,6 +395,10 @@ Sub B. Lượt G3 dùng pipeline prod với `g1` và xác nhận được hai b�
 Nghiệm thu đổi thế hệ dùng pipeline dev riêng và một lô nhỏ để so sánh hai
 mốc trên cùng pipeline. [Kết quả G3 và các lượt bật/tắt](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/131#issuecomment-7236865031)
 
+[Lượt nghiệm thu AD-ST-08 ngày 29/11](evidence/ad-st-08/2026-11-28-sub-d-generation-drill.md)
+đã xác nhận Bronze giữ 50 bản tin cũ, thêm 50 bản tin mới từ offset 0
+và Silver giữ đúng 50 đơn hàng sau replay.
+
 #### Chuẩn bị mốc trước khi đổi namespace
 
 1. Chọn một pipeline dev đã chạy thành công với namespace cũ. Có thể dùng lại
@@ -458,6 +462,9 @@ Chạy lại truy vấn với cùng tham số. Với `N` là số sự kiện c�
 Lưu hai kết quả SQL, tên flow, hai mã thế hệ, update ID, giờ UTC, số xác nhận
 broker và link workflow trong `docs/de/evidence/ad-st-08/`. Tắt namespace thử
 nghiệm qua `stream-toggle down` khi buổi chạy kết thúc và ghi link lượt tắt.
+Chạy thao tác này bằng tay sau mỗi buổi. Lịch đêm đã xóa được namespace
+trong nghiệm thu [AD-OPS-24](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/26#issuecomment-7249783106)
+nhưng có thể bắt đầu muộn nhiều giờ.
 Nếu đổi flow lỗi, ghi lại lỗi, thống nhất phương án giữ một namespace suốt
 giai đoạn demo và ghi chi phí phát sinh vào báo cáo.
 

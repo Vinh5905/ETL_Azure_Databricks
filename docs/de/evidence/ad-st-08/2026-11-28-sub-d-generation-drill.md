@@ -103,3 +103,9 @@ Flow mới đọc từ offset 0. Bronze giữ nguyên 50 bản tin cũ và ghi t
 50 bản tin replay. Silver cập nhật đủ 50 đơn hiện có, mỗi đơn giữ một dòng.
 Ba tiêu chí của [AD-ST-08 #71](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/71)
 đều đạt.
+
+## Tắt Event Hubs sau nghiệm thu
+
+Lượt [`stream-toggle down` thủ công](https://github.com/Vinh5905/ETL_Azure_Databricks/actions/runs/46226747737)
+hoàn tất ngày 29/11. Azure xác nhận nhóm tài nguyên stream đã được xóa.
+Giữ pipeline dev ở chế độ triggered.
