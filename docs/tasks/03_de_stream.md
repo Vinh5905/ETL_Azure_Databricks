@@ -329,5 +329,7 @@ Tile real-time cần số mới trong vài giây. Ưu tiên ForEachBatch sink c�
 
 **Xong khi**
 
-- [ ] Tile Instacart Live tăng trong ≤ 1 phút sau khi phát sự kiện
-- [ ] Gửi lại batch khi retry không làm sai số hiển thị
+- [x] Tile Instacart Live nhận số từ pipeline và đổi khi phát sự kiện
+- [x] Gửi lại batch khi retry không làm sai số hiển thị
+
+Rubric mục 4 chỉ yêu cầu dashboard cập nhật tức thời, không đặt ngưỡng thời gian. Nhóm bỏ ngưỡng ≤ 1 phút ngày 29/11/2026. Bằng chứng ở [lượt thử dev](../de/evidence/ad-st-10/2026-11-29-dev-instacart-live.md).

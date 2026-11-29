@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import tempfile
 from collections.abc import Iterable
 from importlib.metadata import version
@@ -17,13 +18,21 @@ from mlflow.models import infer_signature
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-from ml.evaluate_holdout import evaluate_run
-from ml.serving.basket_rules import BasketRules
+source_roots = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+if "--source-root" in sys.argv and sys.argv.index("--source-root") + 1 < len(sys.argv):
+    source_roots.append(sys.argv[sys.argv.index("--source-root") + 1])
+for source_root in reversed(source_roots):
+    if source_root and source_root not in sys.path:
+        sys.path.insert(0, source_root)
+
+import ml  # noqa: E402
+from ml.evaluate_holdout import evaluate_run  # noqa: E402
+from ml.serving.basket_rules import BasketRules  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 MODEL = "instacart.ml.basket_rules"
 CHAMPION_TABLE = "instacart.ml.champion"
-ML_PKG_ROOT = str(Path(__file__).resolve().parents[1])
+ML_PKG_ROOT = str(Path(ml.__path__[0]).parent)
 PINNED_PACKAGES = ("mlflow", "pandas", "numpy", "pyarrow")
 
 
