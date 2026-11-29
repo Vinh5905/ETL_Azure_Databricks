@@ -21,7 +21,7 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 
 | Thí nghiệm | Chỉ số cần báo cáo | Run keys / bằng chứng | Kết quả |
 |---|---|---|---|
-| E1 · kiểm đúng đắn | số tập phổ biến, số luật, `check_passed` theo 3 cấp | Chờ số liệu | Chờ số liệu |
+| E1 · kiểm đúng đắn | 3 cấp, scale 10%, 321.030 giao dịch mỗi cấp | Job run `832149813436594`; run keys bên dưới | Cả ba cấp: itemsets và luật một vế phải khớp giữa DApriori, DATID và MLlib FP-Growth (`check_passed = true`) |
 | E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Chờ số liệu | Chờ số liệu |
 | E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Chờ số liệu | Chờ số liệu |
 | E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Chờ số liệu | Chờ số liệu |
@@ -38,7 +38,31 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 | Môi trường | Nền tảng và phần cứng theo bài báo | Databricks sandbox, job cluster tối đa 4 vCPU | Không so sánh thời gian tuyệt đối chéo phần cứng/nền tảng |
 | Đếm ứng viên | Cách lọc giao dịch của bài báo | DApriori broadcast `bc_items` để bỏ item không nằm trong ứng viên; vẫn quét giao dịch gốc mỗi bậc | Nêu khác biệt cài đặt, không coi là khác biệt thuật toán |
 
-**Tính exhaustive của MLlib:** E1 sẽ so sánh itemset và luật một vế phải của MLlib FP-Growth với DApriori/DATID. Chỉ kết luận MLlib exhaustive nếu `check_passed = true` cho cả ba cấp; khi đó cần đánh giá lại nhận định trong bài báo rằng PFP không trả đủ luật và hệ quả đối với vai trò của DATID.
+### 4.3.1 E1 · kiểm đúng đắn trên dữ liệu thật
+
+| Cấp | MinSupp | Itemset | Luật một vế phải / mọi dạng | `wall_s` | `peak_mem_mb` | `check_passed` | `run_key` |
+|---|---:|---:|---:|---:|---:|---|---|
+| Product | 0,005 | 329 | 94 / 94 | 121,84 | 484,6 | true | `e9a57121bb0aabeffd45aa1a0fe3ecd82e1045fd` |
+| Aisle | 0,05 | 155 | 176 / 215 | 132,49 | 320,5 | true | `e8df7b63ea0e66ed2fee08a7b17d4f15fc34bbd5` |
+| Department | 0,1 | 102 | 137 / 160 | 30,31 | 341,1 | true | `1f690b1370e6e2cf4d093c9e53b725008df15937` |
+
+`check_detail` ở cả ba run ghi `itemsets_equal=True; single_consequent_rules_equal=True`. Với cấp product, kiểm tra thêm item support bậc 1 từ 10% tập prior so với `item_index.freq_prior`: 43.688 item có mặt trong mẫu, 17 trùng tuyệt đối với tần suất prior đầy đủ, tỷ lệ trung bình mẫu/prior là 0,1135 và tương quan Pearson là 0,999872 (statement `01f1ebd0-0b0a-150f-849c-f640fd669efb`). Khác biệt về độ lớn là phù hợp vì run E1 dùng 10% giao dịch còn `freq_prior` đếm trên toàn bộ prior; thứ tự tần suất gần như giữ nguyên.
+
+**Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Đây là bằng chứng trên ba lưới/cấp đã chạy, không phải chứng minh tổng quát cho mọi dữ liệu hay ngưỡng. Kết quả ủng hộ việc xem MLlib FP-Growth là exhaustive trong phạm vi E1; cần dùng E2 để đối chiếu hiệu năng trước khi kết luận DATID có còn là lựa chọn duy nhất khi cần đủ luật.
+
+### 4.3.2 DS-1 · một điểm đo trên product
+
+Điểm đo product 25%, MinSupport 0,002, `k <= 3`, một lần mỗi thuật toán, chạy trong job `567283695640036` (statement truy vấn metric `01f1ebd2-cbf8-1cd3-af85-3e4d789efbd7`). Cả ba dùng 803.462 giao dịch, sinh 1.409 itemset và 579 luật.
+
+| Thuật toán | `wall_s` | `rules_s` | `peak_mem_mb` | `run_key` |
+|---|---:|---:|---:|---|
+| DApriori | 47,31 | 2,26 | 373,4 | `5deb9ddca296b464c65e8149caa1f154b27ae3df` |
+| DATID | 49,27 | 1,26 | 352,3 | `dfcd30c31840c6242653705aa5c389ba17d8cb7c` |
+| FP-Growth | 169,59 | 2,11 | 538,8 | `7be109675d012ca8e6e8f5152036e8cc868819d6` |
+
+Ở điểm này, DApriori và DATID có thời gian gần nhau; FP-Growth chậm hơn và dùng bộ nhớ tăng thêm lớn hơn. Đây là một điểm đơn trên product 25%, không đủ để xếp hạng tổng thể; E2–E5 sẽ đo các ngưỡng, cấp item, quy mô và số core còn lại.
+
+Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộng, trong đó phần lớn là khởi động cluster. Dự toán lưới khoảng 250 run vẫn giữ **15–20 giờ máy và 6–8 USD VM + DBU**: E3 còn chạy đến 200% và E2/E5 bao gồm aisle, department. Đơn giá dựa trên lịch sử chi phí trong [docs/devops/chi_phi_quota.md](../devops/chi_phi_quota.md); số billing cuối sẽ được đối chiếu sau các lượt lớn.
 
 **Hiệu năng:** E2–E5 sẽ được phân tích bằng thời gian driver, bộ nhớ tăng thêm, số itemset/luật, speedup và efficiency theo định nghĩa ở [docs/ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md). `peak_mem_mb` là mức tăng so với baseline trong JVM dùng chung, không phải tổng bộ nhớ tiến trình. Không so sánh trực tiếp thời gian giữa các nền tảng khác nhau.
 

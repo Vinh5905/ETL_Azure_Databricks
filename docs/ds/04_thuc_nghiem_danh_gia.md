@@ -39,9 +39,11 @@
 | E6 | MapReduce, Spark DF, Spark RDD | product | 10 → 200 | — | 0,001 | 1 → 8 | 3 | 81 (local) |
 | E7 | FP-Growth + đánh giá | product | 100 | — | 0,001; 0,002; 0,005 | 4 | 1 | 9 |
 
-**Ngân sách Databricks** (ước lượng, **đo lại ở mốc DS-1**):
-- Khoảng 250 lần chạy, trung bình 3 phút mỗi lần, cộng thời gian khởi động cluster: khoảng 15–20 giờ máy `Standard_D4ds_v4`.
-- Chi phí VM cộng DBU cỡ 0,4 USD/giờ, tức khoảng 6–8 USD. Cập nhật lại bằng giá của region đã chốt.
+**Ngân sách Databricks** (ước lượng, cập nhật sau mốc DS-1 ngày 2026-11-29):
+- Lưới E1–E5/E7 có 246 cấu hình; kế hoạch làm tròn khoảng 250 lần chạy. Giữ mức bảo thủ 3 phút thuật toán mỗi lần, cộng khởi động và các mức quy mô lớn: **15–20 giờ máy `Standard_D4ds_v4`**.
+- Theo đơn giá gần nhất ghi trong [theo dõi chi phí §7](../devops/chi_phi_quota.md), ước lượng VM + DBU là khoảng **0,40 USD/giờ**, tương đương **6–8 USD** cho toàn bộ lưới. Đây là ước lượng, không phải số billing; warehouse serverless được theo dõi riêng.
+- DS-1 thực tế gồm job E1 `832149813436594` (16 phút 53 giây) và điểm đo product 25%/0,002 `567283695640036` (18 phút 37 giây), tổng khoảng **0,59 giờ job elapsed**. Ba thuật toán ở điểm DS-1 lần lượt mất **47,31 / 49,27 / 169,59 giây** (DApriori / DATID / FP-Growth), với peak memory **373,4 / 352,3 / 538,8 MB**. Tốc độ này nhanh hơn giả định 3 phút tại một điểm, nhưng chưa đại diện cho E3 ở quy mô 100–200% hay các lưới aisle/department; vì vậy chưa giảm dự toán toàn lưới.
+- Chi phí VM-only của 0,59 giờ DS-1 vào khoảng **0,18 USD** theo meter D4ds v4 0,31 USD/giờ; cộng DBU theo mức lịch sử khoảng **0,24 USD**. Số billing thực tế có thể đến trễ và cần đối chiếu sau đợt chạy.
 - Mỗi lần chạy có **timeout 30 phút**. Lần chạy vượt timeout ghi `status = 'timeout'`, và **vẫn là một điểm dữ liệu**: nó chứng minh giới hạn của thuật toán, giống các lần chạy hàng giờ trong bài báo.
 
 **Mốc DS-1 (spike hiệu năng):** trước khi bật lưới, chạy E1 cộng một điểm mỗi thuật toán ở product 25% / 0,002. Nếu một thuật toán vượt 30 phút ở điểm đó, sửa lưới **trước** khi chạy E2–E5:
