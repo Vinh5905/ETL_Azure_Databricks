@@ -58,6 +58,44 @@ table _Measures
 		sourceColumn: Value
 		summarizeBy: none
 
+	measure 'Dept Orders Display' =
+			VAR Orders = [Dept Orders (có mặt ngành)]
+			RETURN SWITCH ( TRUE (),
+			    NOT HASONEVALUE ( dim_aisle[aisle_id] ), "Chọn một nhóm sản phẩm",
+			    ISBLANK ( Orders ), "Chưa có dữ liệu",
+			    FORMAT ( Orders, "#,0", "vi-VN" )
+			)
+		displayFolder: Danh mục
+
+	measure 'Selected Product Name' =
+			SELECTEDVALUE ( product_360[product_name], "Ảnh sản phẩm" )
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Product Price' =
+			SELECTEDVALUE ( product_360[current_price] )
+		formatString: #,0.00
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Product Promotion' =
+			VAR Discount = SELECTEDVALUE ( product_360[discount_pct] )
+			VAR Promotion = SELECTEDVALUE ( product_360[on_promotion] )
+			RETURN SWITCH ( TRUE (),
+			    ISBLANK ( Promotion ), "Chưa có dữ liệu",
+			    NOT Promotion, "Không áp dụng",
+			    ISBLANK ( Discount ), "Đang khuyến mãi",
+			    FORMAT ( DIVIDE ( Discount, 100 ), "0%", "vi-VN" )
+			)
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Product Nutri Score' =
+			COALESCE ( SELECTEDVALUE ( product_360[nutriscore_grade] ), "Chưa có dữ liệu" )
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Product NOVA' =
+			VAR GroupNumber = SELECTEDVALUE ( product_360[nova_group] )
+			RETURN IF ( ISBLANK ( GroupNumber ), "Chưa có dữ liệu", FORMAT ( GroupNumber, "0" ) )
+		displayFolder: Chi tiết sản phẩm
+
 	partition _Measures = m
 		mode: import
 		source = #table(type table [Value = Int64.Type], {})

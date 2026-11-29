@@ -1,0 +1,60 @@
+table pair_partner
+
+	column product_id
+		dataType: int64
+		sourceColumn: [product_id]
+		summarizeBy: none
+		isHidden
+
+	column partner_id
+		dataType: int64
+		sourceColumn: [partner_id]
+		summarizeBy: none
+		isHidden
+
+	column partner_name
+		dataType: string
+		sourceColumn: [partner_name]
+		summarizeBy: none
+
+	column pair_count
+		dataType: int64
+		sourceColumn: [pair_count]
+		summarizeBy: none
+		formatString: #,0
+
+	column support
+		dataType: double
+		sourceColumn: [support]
+		summarizeBy: none
+		formatString: 0.00%
+
+	column confidence
+		dataType: double
+		sourceColumn: [confidence]
+		summarizeBy: none
+		formatString: 0.00%
+
+	column lift
+		dataType: double
+		sourceColumn: [lift]
+		summarizeBy: none
+		formatString: 0.00
+
+	partition pair_partner = calculated
+		mode: import
+		source =
+			VAR DirectionalPairs =
+			    UNION (
+			        SELECTCOLUMNS ( product_pair_counts,
+			            "product_id", product_pair_counts[p1], "partner_id", product_pair_counts[p2],
+			            "pair_count", product_pair_counts[pair_count], "support", product_pair_counts[support], "lift", product_pair_counts[lift] ),
+			        SELECTCOLUMNS ( product_pair_counts,
+			            "product_id", product_pair_counts[p2], "partner_id", product_pair_counts[p1],
+			            "pair_count", product_pair_counts[pair_count], "support", product_pair_counts[support], "lift", product_pair_counts[lift] )
+			    )
+			RETURN
+			    ADDCOLUMNS ( DirectionalPairs,
+			        "partner_name", LOOKUPVALUE ( product_360[product_name], product_360[product_id], [partner_id] ),
+			        "confidence", DIVIDE ( [pair_count], LOOKUPVALUE ( product_360[times_ordered], product_360[product_id], [product_id] ) )
+			    )
