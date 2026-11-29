@@ -75,3 +75,31 @@ Azure báo dùng 0/4 vCPU DDSv4 và 0/6 vCPU khu vực East Asia trên Sub D.
   pipeline ID, các bảng đích và chế độ triggered.
 - Broker xác nhận **50/50** đơn cho lượt `st08-subd-20261129-replay` lúc
   11:41:25 (04:41:25 UTC). Lô replay dùng đúng 50 mã đơn đã kiểm ở mốc trước.
+
+## Kết quả sau replay ngày 29/11
+
+Update `0b48a2fa-d304-4d74-ab61-6cfc67ac43bb` chạy trên cùng pipeline dev,
+chọn bốn bảng Bronze/Silver và giữ `full_refresh=false`. Update
+`COMPLETED` lúc **11:52:10 (04:52:10 UTC)**. Event log ghi nhận flow
+`kafka_g20261129_st08c` trong update này.
+
+Truy vấn đối soát trên `wh-instacart-bi` hoàn tất lúc **11:52:50
+(04:52:50 UTC)** với cùng bảng và tham số ở mốc trước.
+
+| Chỉ số | Trước khi phát lại | Sau update |
+|---|---:|---:|
+| `bronze_rows` | 50 | 100 |
+| `previous_bronze_rows` | 50 | 50 |
+| `previous_bronze_checksum` | `-92589178091316604324` | `-92589178091316604324` |
+| `new_generation_rows` | 0 | 50 |
+| `new_replay_rows` | 0 | 50 |
+| `new_kafka_keys` | 0 | 50 |
+| `new_min_offset` | `NULL` | 0 |
+| `silver_rows` | 50 | 50 |
+| `silver_order_keys` | 50 | 50 |
+| `silver_replayed_orders` | 0 | 50 |
+
+Flow mới đọc từ offset 0. Bronze giữ nguyên 50 bản tin cũ và ghi thêm đúng
+50 bản tin replay. Silver cập nhật đủ 50 đơn hiện có, mỗi đơn giữ một dòng.
+Ba tiêu chí của [AD-ST-08 #71](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/71)
+đều đạt.
