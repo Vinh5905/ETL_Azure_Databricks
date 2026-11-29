@@ -11,8 +11,9 @@
 #     điền vào default của off_job_id, batch_job_id; pl_master ở tầng 3 (AD-OPS-26)
 # [x] Trigger tr_master_daily: pl_master 02:00 hằng ngày (SE Asia Standard Time),
 #     activated = var.triggers_on, mặc định false (AD-OPS-26)
-# [ ] PR đặt triggers_on = true trong infra/envs/40-orchestration.tfvars, chỉ mở sau khi pl_master
-#     chạy tay đạt (adf/README.md "Nghiệm thu sau khi P1 publish", docs/devops/06 mục 3 bước 8)
+# [x] PR đặt triggers_on = true trong infra/envs/40-orchestration.tfvars, chỉ mở sau khi pl_master
+#     chạy tay đạt (adf/README.md "Nghiệm thu sau khi P1 publish", docs/devops/06 mục 3 bước 8).
+#     Kèm trigger_end_time để chỉ chạy một lượt 02:00 30/11/2026 làm bằng chứng (#28)
 
 data "terraform_remote_state" "core" {
   backend = "azurerm"
@@ -293,6 +294,8 @@ resource "azurerm_data_factory_trigger_schedule" "master_daily" {
     azapi_resource.pipeline_tier3,
   )["pl_master"].name
   activated = var.triggers_on
+  # Hết end_time thì ADF không gọi pl_master nữa dù trigger vẫn Started. null = không giới hạn.
+  end_time = var.trigger_end_time
 
   frequency = "Day"
   interval  = 1

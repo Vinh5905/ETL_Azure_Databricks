@@ -293,7 +293,7 @@ biến `warehouse_id`) nên không xóa được tới cuối kỳ. Việc giớ
 | `de-deploy` (dev, prod), `tf-plan`, `tf-apply`, `drift-check` | Không | Chỉ deploy hoặc đọc cấu hình |
 | Job `ds-prepare` | Không | Chạy SQL bằng Spark (`src/tasks/ds_prepare/run_sql.py`) |
 | Pipeline `instacart_batch` chạy riêng | Không | Tốn cluster pipeline, không tốn warehouse |
-| ADF `pl_master` | Chưa | Trigger đang tắt (`triggers_on = false`) |
+| ADF `pl_master` | Không | Gọi job `instacart-batch-medallion` (dòng dưới). Trigger chỉ chạy một lượt 02:00 30/11/2026 (`trigger_end_time`), sau đó tắt lại |
 | Job `instacart-batch-medallion`, cả bản `[dev …]` | Không | `resolve_pipeline_update`, `collect_dq`, `init_reconciliation`, `reconcile` chạy trên Spark serverless |
 | Job `instacart-ds-benchmark` | **Có** | Ba `sql_task`: `ddl_ml`, `ingest_local`, `publish_gold` |
 | SQL editor, tab *Sample data* của Catalog Explorer, notebook gắn warehouse, dashboard, Power BI | **Có** | Mỗi truy vấn giữ warehouse sống thêm 2 phút |
