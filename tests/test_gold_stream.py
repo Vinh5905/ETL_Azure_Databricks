@@ -31,12 +31,15 @@ def pipeline(monkeypatch):
         "ops": "dev-stream_ops",
         "eh_region": "koreacentral",
         "dbx_region": "eastasia",
+        "enable_power_bi_push": "true",
     }
     session.conf.get.side_effect = config.get
     tables = {}
     session.readStream.table.side_effect = tables.__getitem__
     dp = Mock()
     dp.table.return_value = lambda definition: definition
+    dp.foreach_batch_sink.return_value = lambda definition: definition
+    dp.append_flow.return_value = lambda definition: definition
     with monkeypatch.context() as patch:
         patch.setattr(SparkSession, "active", lambda: session)
         patch.setitem(sys.modules, "pyspark.pipelines", dp)
@@ -70,7 +73,7 @@ def test_kpi_and_pairs_skip_same_run_duplicates_and_close_by_arrival_time(pipeli
 
     with ExitStack() as stack:
         queries = []
-        for table in ("stream_kpi_1m", "stream_pair_counts_10m"):
+        for table in ("stream_kpi_1m", "stream_pair_counts_10m", "stream_pbi_events"):
             query = definitions[table]().writeStream.format("memory").queryName(table).outputMode("append").start()
             stack.callback(spark.catalog.dropTempView, table)
             stack.callback(query.stop)
@@ -88,6 +91,9 @@ def test_kpi_and_pairs_skip_same_run_duplicates_and_close_by_arrival_time(pipeli
         )
         assert spark.table("stream_kpi_1m").count() == 0
         assert spark.table("stream_pair_counts_10m").count() == 0
+        events = spark.table("stream_pbi_events").selectExpr("CAST(minute AS STRING)", "item_count").collect()
+        assert {minute for minute, _ in events} == {"2026-11-22 12:00:00"}
+        assert sorted(item_count for _, item_count in events) == [1, 2, 3, 3]
 
         feed(1, [event(4, "12:11:59", [2])])
         [kpi] = spark.table("stream_kpi_1m").selectExpr("CAST(minute AS STRING)", "orders", "items", "users").collect()
@@ -110,6 +116,7 @@ def test_kpi_and_pairs_skip_same_run_duplicates_and_close_by_arrival_time(pipeli
         "`instacart`.`dev-stream_gold`.`stream_kpi_1m`",
         "`instacart`.`dev-stream_gold`.`stream_pair_counts_10m`",
         "`instacart`.`dev-stream_ops`.`streaming_latency`",
+        "`instacart`.`dev-stream_ops`.`stream_pbi_events`",
     ]
 
 
