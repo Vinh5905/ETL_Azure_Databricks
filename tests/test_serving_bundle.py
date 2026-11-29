@@ -16,7 +16,10 @@ def test_serving_endpoint_has_an_isolated_bundle():
 
     assert bundle["bundle"]["name"] == "instacart-basket-serving"
     assert bundle["include"] == ["resources/*.yml"]
-    assert set(bundle["targets"]) == {"prod"}
+    assert set(bundle["targets"]) == {"sandbox", "prod"}
+    assert "resources" not in bundle["targets"]["sandbox"]
+    assert bundle["targets"]["sandbox"]["variables"]["func_sp_application_id"] == ""
+    assert "default" not in bundle["variables"]["func_sp_application_id"]
     assert bundle["targets"]["prod"]["workspace"]["root_path"].startswith(
         "/Workspace/Users/${workspace.current_user.userName}/"
     )
@@ -34,5 +37,8 @@ def test_serving_endpoint_has_an_isolated_bundle():
     }
     assert endpoint["permissions"] == [
         {"user_name": "${workspace.current_user.userName}", "level": "CAN_MANAGE"},
+    ]
+    prod_endpoints = bundle["targets"]["prod"]["resources"]["model_serving_endpoints"]
+    assert prod_endpoints["basket_rules"]["permissions"] == [
         {"service_principal_name": "${var.func_sp_application_id}", "level": "CAN_QUERY"},
     ]
