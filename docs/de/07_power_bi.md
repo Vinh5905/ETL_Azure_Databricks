@@ -175,7 +175,11 @@ Có ba lớp, chi tiết vì sao ở [devops/06 §5.3](../devops/06_de_den_dashb
    ```
    URL chứa khóa, không dán vào code hay chat.
 5. Pipeline stream gửi dữ liệu vào ([04 §4.5](04_streaming.md)).
-6. *New dashboard* `Instacart Live` → *Edit → Add a tile → Custom streaming data* → `instacart_rt` → Card `orders` và Line chart theo `minute`.
+6. Tạo Card `orders` từ *Custom streaming data*. Với Line chart, dùng
+   `minute` trên trục thời gian và giá trị lớn nhất của `orders` trong phút.
+   Nếu trình tạo streaming tile không có phép Max, dựng Line chart trong
+   report dùng dữ liệu lịch sử của `instacart_rt` rồi ghim vào dashboard.
+   Kiểm tra cả hai tile khi gửi lại cùng một giá trị cho cùng phút.
 7. Ghim thêm các visual của trang 1 (*Pin visual*) để dashboard có cả số batch và số real-time.
 
 **b. DirectQuery + auto page refresh (trang 5):**

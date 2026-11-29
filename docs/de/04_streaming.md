@@ -304,7 +304,7 @@ def streaming_latency():
                     F.lit(spark.conf.get("dbx_region", "unknown")).alias("dbx_region")))
 ```
 
-- Trên classic compute, `stream_pair_counts_10m` ở chế độ *append* chỉ ghi một cửa sổ khi watermark đã qua cửa sổ đó, tức trễ khoảng 10 + 2 phút. Tile real-time vì vậy lấy từ `stream_kpi_1m` (cửa sổ 1 phút).
+- Trên classic compute, `stream_pair_counts_10m` ở chế độ *append* chỉ ghi sau khi watermark qua cuối cửa sổ 10 phút. `stream_kpi_1m` cũng ghi khi watermark qua cuối cửa sổ một phút. Tile Instacart Live đọc số đếm tạm theo micro-batch ở §4.5.
 - `streaming_latency` không qua watermark nên có ngay.
 
 ### 4.4 Đo độ trễ khác region (rubric 3.3)
@@ -321,38 +321,37 @@ def streaming_latency():
 
 ### 4.5 Đẩy số lên tile Power BI (push semantic model)
 
-Spike xác nhận ForEachBatch sink có thể gửi POST trên classic. Trong
-pipeline, `kpi_to_pbi` đọc các dòng mới của `stream_kpi_1m` và ghi qua
-sink `pbi_push`. Mặc định `enable_power_bi_push=false`. Chỉ bật khi
+Spike xác nhận ForEachBatch sink có thể gửi POST trên classic. Khi bật
+`enable_power_bi_push=true`, pipeline lưu sự kiện đã loại trùng vào
+`ops.stream_pbi_events`. Flow `pbi_events_to_sink` đọc các dòng mới của bảng này và
+sink `pbi_push` tính số Orders và Items tích lũy cho các phút vừa có dữ liệu.
+Mặc định `enable_power_bi_push=false`. Chỉ bật khi
 [BI08](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/81) xác nhận
 model, dashboard và secret `kv/pbi-push-url` sẵn sàng.
 
 BI08 đã xác minh một hàng gửi bằng Microsoft Entra ID vào `instacart_rt`
 được Power BI nhận và hiển thị trên Card. Khi nghiệm thu sink của ST10,
-kiểm thêm luồng `kpi_to_pbi` đọc được `kv/pbi-push-url` và POST thành công
+kiểm thêm luồng `pbi_events_to_sink` đọc được `kv/pbi-push-url` và POST thành công
 qua Push URL trên cùng model. [Kết quả BI08](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/269)
 
-Mỗi dòng gửi là một giá trị KPI của phút đã chốt. `minute` dùng ISO 8601 UTC.
-Sink chia mảng JSON để mỗi request dưới 15 KB cho streaming tile. Một
-checkpoint mới bắt đầu ở các commit mới của Gold. Các lần khởi động lại dùng
-checkpoint của flow để tiếp tục đọc.
+Mỗi dòng gửi là số đếm tạm tại thời điểm đọc snapshot cho phút đó.
+`minute` dùng ISO 8601 UTC. Sink chia mảng JSON để mỗi request dưới 15 KB.
+Checkpoint mới đọc từ bảng sự kiện và các lần khởi động lại tiếp tục từ
+checkpoint. Nên dùng pipeline dev cách ly và đợi flow khởi động trước khi phát.
 
 **Đối soát khi gửi lại.** Power BI ghi thêm hàng sau POST. Khi retry, sink
-gửi lại cùng các giá trị `minute`, `orders` và `items` theo thứ tự phút.
-Card dùng giá trị nhận gần nhất. Đối chiếu Line chart ở từng phút và dùng
-giá trị theo phút cho báo cáo lịch sử, vì cộng tất cả các hàng push có thể
-đếm trùng. Khi thử retry trên dev, gửi lại đúng cùng phút và giá trị rồi
-ghi kết quả trên cả hai tile trước khi nghiệm thu. [Power BI real-time streaming](https://learn.microsoft.com/power-bi/connect-data/service-real-time-streaming)
+gửi tổng của sự kiện đã lưu cho từng phút. Với cùng snapshot, retry gửi lại
+cùng số. Với snapshot có thêm dữ liệu, tổng phút tăng. Card dùng giá trị
+nhận gần nhất. Line chart dùng `MAX(orders)` theo `minute` để tránh cộng lặp
+các tổng tích lũy của cùng phút. Khi thử retry trên dev, gửi lại đúng cùng
+phút và giá trị rồi đối chiếu hai tile. [Power BI real-time streaming](https://learn.microsoft.com/power-bi/connect-data/service-real-time-streaming)
 
 **Đo độ trễ đầu cuối.** Khi có Event Hubs và secret, chạy dev continuous
-với `enable_power_bi_push=true`. Ghi giờ UTC khi phát, khi dòng xuất hiện
-ở Gold và khi tile đổi cho cùng một phút KPI. Tính thời gian từ lúc phát
-đến khi tile đổi để kiểm ngưỡng 60 giây. Khoảng từ Gold đến tile dùng để
-định vị phần trễ của sink. `stream_kpi_1m` chạy append sau khi watermark 2 phút
-qua cuối cửa sổ 1 phút. Push chỉ bắt đầu khi Gold đã ghi dòng. Đường dữ
-liệu này còn giới hạn so với mục tiêu 60 giây của
-[ST10](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/73), cần
-đo thực tế và thống nhất nguồn KPI sớm hơn nếu phải giữ mốc đó.
+với `enable_power_bi_push=true`. Ghi UTC lúc phát sự kiện và lúc tile đổi
+cho cùng phút để kiểm ngưỡng 60 giây của
+[ST10](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/73). Nếu vượt
+ngưỡng, kiểm thời điểm ghi batch vào `ops.stream_pbi_events` và thời điểm
+sink hoàn tất. KPI Gold tiếp tục chốt theo watermark 2 phút.
 
 Sau thử nghiệm, dừng dev continuous, triển khai lại với
 `enable_power_bi_push=false` và `stream_continuous=false`, rồi xác nhận
