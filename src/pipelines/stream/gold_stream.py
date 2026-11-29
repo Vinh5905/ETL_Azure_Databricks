@@ -136,10 +136,13 @@ if spark.conf.get("enable_power_bi_push", "false").lower() == "true":
         from pyspark.dbutils import DBUtils
 
         session = df.sparkSession
-        rows = pbi_minute_totals(df, session.table(PBI_EVENTS))
+        # Lakeflow dùng file-based collect trong ForeachBatch. Chỉ thu các tổng theo phút.
+        rows = pbi_minute_totals(df, session.table(PBI_EVENTS)).collect()
+        if not rows:
+            return
         url = DBUtils(session).secrets.get("kv", "pbi-push-url")
         try:
-            push_kpi_rows(rows.toLocalIterator(), url)
+            push_kpi_rows(rows, url)
         except PowerBiPushError as error:
             LOGGER.warning("Bỏ qua POST Power BI ở batch %s: %s", batch_id, error)
 

@@ -59,12 +59,20 @@ def test_sink_reads_new_events_and_loads_secret_at_batch_time(load_pipeline, mon
     snapshot = batch.sparkSession.table.return_value
     totals = Mock()
     monkeypatch.setitem(definitions["pbi_push"].__globals__, "pbi_minute_totals", totals)
-    iterator = totals.return_value.toLocalIterator.return_value
+    rows = [(10, 2, 5)]
+    totals.return_value.collect.return_value = rows
     definitions["pbi_push"](batch, 3)
     batch.sparkSession.table.assert_called_once_with(events_table)
     totals.assert_called_once_with(batch, snapshot)
     secrets.secrets.get.assert_called_once_with("kv", "pbi-push-url")
-    push.assert_called_once_with(iterator, secrets.secrets.get.return_value)
+    push.assert_called_once_with(rows, secrets.secrets.get.return_value)
+
+    secrets.secrets.get.reset_mock()
+    push.reset_mock()
+    totals.return_value.collect.return_value = []
+    definitions["pbi_push"](batch, 4)
+    secrets.secrets.get.assert_not_called()
+    push.assert_not_called()
 
 
 @pytest.mark.parametrize(
