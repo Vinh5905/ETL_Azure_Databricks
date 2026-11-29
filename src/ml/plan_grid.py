@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-DEFAULT_GRID = Path(__file__).with_name("experiments.yml")
+DEFAULT_GRID = Path("src/ml/experiments.yml")
 RUN_KEY_FIELDS = (
     "experiment",
     "platform",
@@ -98,7 +98,7 @@ def group_e7_by_support(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def pending_runs(rows: list[dict[str, Any]], completed_run_keys: set[str]) -> list[dict[str, Any]]:
-    """Bỏ các run đã có status ok; timeout/failed vẫn được xếp lại."""
+    """Chỉ xếp các cấu hình chưa có kết quả được chấp nhận."""
     grouped = group_e7_by_support(rows)
     return [row for row in grouped if row["run_key"] not in completed_run_keys]
 
@@ -188,7 +188,10 @@ def main() -> None:
     completed = {
         row.run_key
         for row in spark.table("instacart.ml.experiment_runs")
-        .where(F.col("status") == "ok")
+        .where(
+            (F.col("status") == "ok")
+            | ((F.col("status") == "timeout") & F.col("experiment").isin("E2", "E3", "E4", "E5"))
+        )
         .select("run_key")
         .collect()
     }

@@ -73,6 +73,7 @@ def test_publish_gold_views_map_champion_rules_and_experiment_metrics(spark):
             # 2 lần ok (số chẵn): trung vị chính xác là 3.0, percentile_approx sẽ trả 2.0.
             ("E2", "databricks", "dapriori", "product", 25, None, 0.01, 2, "", "ok", 2.0, 100.0, 0.0, 12, 6, 7),
             ("E2", "databricks", "dapriori", "product", 25, None, 0.01, 2, "", "ok", 4.0, 100.0, 0.0, 12, 6, 7),
+            ("SMOKE", "databricks", "fpgrowth", "product", 10, None, 0.999, 1, "", "ok", 2.0, 10.0, 0.0, 0, 0, 0),
         ]
         run_schema = StructType(
             [
@@ -120,6 +121,7 @@ def test_publish_gold_views_map_champion_rules_and_experiment_metrics(spark):
             (202, 101, 1),
         ]
         metrics = spark.table(f"{schemas['gold']}.experiment_metrics").collect()
+        assert {row.experiment for row in metrics} == {"E2"}
         baseline = next(row for row in metrics if row.cores == 1)
         scaled = next(row for row in metrics if row.cores == 4)
         assert (baseline.n_ok, baseline.n_timeout) == (3, 1)
