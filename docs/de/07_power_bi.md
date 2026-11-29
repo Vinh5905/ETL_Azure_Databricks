@@ -117,23 +117,29 @@ DIVIDE ( SUM ( dq_results[failed] ), SUM ( dq_results[passed] ) + SUM ( dq_resul
 
 `UTCNOW()` dùng cùng múi giờ UTC với `stream_kpi_1m[minute]` trên Desktop và Service.
 
-## 4. Bốn trang và điều hướng
+## 4. Năm trang G4 và điều hướng
+
+Báo cáo dùng [Numerro Theme 1 – Light](../../powerbi/README.md#mở-dự-án-instacart).
+Các panel trắng bo góc trên nền `#F6F8FC`. Màu xanh `#4E7CFF` dành cho số chính,
+màu đỏ `#F65164` đánh dấu ô DQ có lỗi và màu cam `#DC7653` phân biệt phân vị p95.
+KPI có icon nằm trên cùng, biểu đồ chính đặt giữa, biểu đồ phụ bên phải và bảng ở dưới.
 
 | Trang | Visual chính | Bộ lọc / tương tác |
 |---|---|---|
-| **1 · Tổng quan** | 5 thẻ KPI (Orders, Items, Revenue (sim), Avg Basket, Reorder Rate); đường Revenue theo `dim_date[year_month]`; cột Orders theo `source` và bảng sản phẩm mua nhiều | Slicer khoảng ngày (`dim_date`); nút sang trang 3, 4 và drill-through từ bảng sản phẩm |
-| **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`pair_partner` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
-| **3 · Bộ lọc 1: thời gian mua** | Ma trận nhiệt `order_dow` × `order_hour_of_day` (`kpi_by_dow_hour`); đường Orders theo ngày | Slicer ngày; bookmark "Theo giờ" / "Theo ngày" |
-| **4 · Bộ lọc 2: danh mục** | Treemap Dept Revenue theo department → aisle; bảng top sản phẩm (`product_360`); cột Promo Item Share | Slicer department / aisle; chuột phải → *Drill through* sang trang 2 |
-| 5 · Vận hành & real-time | Đơn trong 5 phút, mốc cập nhật UTC, đường KPI trong 60 phút. Độ trễ vận hành theo lượt phát lại và so sánh ST-09. DQ theo tập dữ liệu và luật, đối soát theo ngày và tầng | Auto page refresh (mục 6) |
+| **1 · Tổng quan** | Năm thẻ chỉ số, đường doanh thu giả lập theo tháng, cột đơn theo nguồn và bảng **Sản phẩm mua nhiều · toàn kỳ** ở dưới | Bộ lọc khoảng ngày, drill-through từ bảng sản phẩm |
+| **2 · Chi tiết sản phẩm** | Bốn thẻ giá hiện hành, khuyến mãi, Nutri-Score, NOVA. Bảng sản phẩm hay mua kèm theo `lift` bên cạnh ảnh `image_url` | Drill-through qua `product_360[product_id]`, nút **Quay lại** |
+| **3 · Thời gian mua** | Thẻ Đơn hàng và Số món. Ma trận nhiệt theo thứ và giờ hoặc đường đơn hàng theo ngày | Bộ lọc ngày, bookmark **Theo giờ** và **Theo ngày** |
+| **4 · Danh mục** | Thẻ đơn, doanh thu và tỷ trọng món khuyến mãi. Biểu đồ thanh ngang top ngành, bảng sản phẩm và nút mở chi tiết ở dưới | Dropdown **Ngành hàng** và **Nhóm sản phẩm** để lọc các visual |
+| **5 · Vận hành** | Đơn trong 5 phút, mốc cập nhật UTC, đường đơn theo phút `HH:mm`, hai biểu đồ độ trễ, bảng DQ có dòng **Tổng** và bảng đối soát | Dropdown **Lượt phát lại**, Auto page refresh (mục 6) |
 | 6 · Luật kết hợp (G5) | Bảng luật (vế trái → vế phải, support, confidence, lift); scatter support × confidence, cỡ điểm theo lift; thẻ số luật | Slicer `confidence`, `lift`, `antecedent_size`; drill-through sang trang 2 theo `consequent_product_id` |
 | 7 · Thực nghiệm thuật toán (G5) | Thời gian theo MinSupp / quy mô / số item; speedup và efficiency theo core; MapReduce và Spark; HitRate@10 kèm baseline | Slicer `experiment`, `grain`, `platform`, `algo`; bookmark "Hiệu năng" / "Chất lượng luật". Danh sách biểu đồ ở [ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md) |
 
 **Điều hướng** (rubric yêu cầu ≥ 4 report và có điều hướng):
-1. *Insert → Buttons → Navigator → Page navigator* ở thanh trên cùng mọi trang. Ẩn trang 2 khỏi navigator, vì trang này chỉ vào qua drill-through.
+1. Thanh bên trái có nút điều hướng đến Tổng quan, Thời gian mua, Danh mục và Vận hành. Trang Chi tiết sản phẩm mở qua drill-through.
 2. Trên trang 2, nút *Back* (*Insert → Buttons → Back*).
 3. Bookmark: trên trang 3 tạo 2 bookmark (hiện ma trận giờ / hiện đường theo ngày). Hai nút gán *Action → Bookmark*.
 4. Tooltip page (tùy chọn): rê chuột lên một sản phẩm ở trang 4 thì hiện ảnh và giá.
+5. Bố cục điện thoại đặt KPI lên đầu, sau đó là một hoặc hai visual chính. Trang Thời gian mua giữ cả hai nút bookmark.
 
 ## 5. Bảo mật mức dòng (RLS)
 

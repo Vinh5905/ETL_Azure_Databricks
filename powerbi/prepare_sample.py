@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import shutil
+from base64 import b64encode
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().with_name("instacart")
 TABLE_DEFINITION = Path("instacart.SemanticModel/definition/tables")
+PRODUCT_IMAGES = Path(__file__).resolve().with_name("sample_product_images")
 STREAM_TYPES = [
     ("minute", "type datetime"),
     ("orders", "Int64.Type"),
@@ -58,6 +60,33 @@ def sample_partition(table: str, columns: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
+def sample_product_images(contents: str) -> str:
+    """Thêm ảnh minh họa vào bản sao của partition mẫu theo mã sản phẩm."""
+    source = 'Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Schema, "product_360"),'
+    if contents.count(source) != 1:
+        raise ValueError("Không tìm thấy nhánh CSV của bảng product_360.")
+    images = sorted(PRODUCT_IMAGES.glob("*.jpg"))
+    if not images or any(not image.stem.isdecimal() for image in images):
+        raise ValueError("Tên ảnh mẫu cần là mã sản phẩm.")
+
+    entries = []
+    for image in images:
+        url = "data:image/jpeg;base64," + b64encode(image.read_bytes()).decode("ascii")
+        if len(url) > 32766:
+            raise ValueError(f"Ảnh mẫu vượt giới hạn văn bản của Power BI: {image.name}.")
+        entries.append(f'#"{image.stem}" = "{url}"')
+    image_urls = ", ".join(entries)
+    replacement = (
+        f"ImageUrls = [{image_urls}],\n"
+        '\t\t\t    WithImage = Table.AddColumn(Sample, "_sample_image_url", each\n'
+        '\t\t\t        Record.FieldOrDefault(ImageUrls, Text.From([product_id], "en-US"), [image_url]), type text),\n'
+        '\t\t\t    SampleWithImages = Table.RenameColumns(Table.RemoveColumns(WithImage, {"image_url"}),\n'
+        '\t\t\t        {{"_sample_image_url", "image_url"}}),\n'
+        "\t\t\t    " + source.replace("then Sample else", "then SampleWithImages else")
+    )
+    return contents.replace(source, replacement)
+
+
 def prepare_sample(destination: Path) -> Path:
     source = PROJECT.resolve()
     destination = destination.resolve()
@@ -71,6 +100,9 @@ def prepare_sample(destination: Path) -> Path:
         if not separator or not partition.startswith("\t\tmode: directQuery\n"):
             raise ValueError(f"Không tìm thấy partition DirectQuery của {table}.")
         changes[relative_path] = header + sample_partition(table, columns)
+
+    product = TABLE_DEFINITION / "product_360.tmdl"
+    changes[product] = sample_product_images((source / product).read_text(encoding="utf-8-sig"))
 
     shutil.copytree(source, destination, ignore=shutil.ignore_patterns(".pbi", "cache.abf", "localSettings.json"))
     for relative_path, contents in changes.items():

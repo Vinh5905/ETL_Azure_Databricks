@@ -5,11 +5,20 @@ Dự án Power BI lưu dạng **PBIP** (văn bản, review được qua PR). Kh�
 
 ## Mở dự án Instacart
 
+Báo cáo dùng **Numerro Toolkit · Theme 1 – Light** từ tệp JSON do nhóm cung cấp.
+Bố cục tham chiếu trang 1 của tài liệu `Theme 01.pdf`. Xem [đánh giá và bố cục](design_brief.md)
+và [bằng chứng mẫu trước và sau](evidence/redesign/README.md).
+Tệp đăng ký giữ màu và kiểu của Numerro. Tên nội bộ được đồng bộ với tên tài
+nguyên PBIR `Theme 1 - Light.json`.
+
 Mở [dự án Instacart](instacart/instacart.pbip) trong Power BI Desktop. Dự án liên kết báo cáo `instacart.Report`
 với mô hình dữ liệu `instacart.SemanticModel` bằng đường dẫn tương đối, nên các tệp có
 thể mở từ một bản checkout Git mới. Git bỏ qua `localSettings.json` và `cache.abf`.
 
 ## Dựng báo cáo bằng dữ liệu mẫu
+
+`prepare_sample.py` điền `image_url` trong bản sao mẫu bằng ảnh minh họa cục bộ
+theo mã sản phẩm. Ảnh được tạo cho dữ liệu mẫu trong `sample_product_images/`.
 
 Từ gốc repo, tạo bản sao mẫu vào một thư mục chưa tồn tại:
 
