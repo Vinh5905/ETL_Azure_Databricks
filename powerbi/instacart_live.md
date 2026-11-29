@@ -29,14 +29,14 @@ Dashboard **Instacart Live** nằm trong workspace `instacart-bi`.
   Chọn `RealTimeData[orders]` ở trục Y và đặt cách tổng hợp **Maximum**.
   Tương đương DAX `MAX ( RealTimeData[orders] )` theo từng phút.
   Đặt bộ lọc **Relative time → in the last → 15 minutes** ngay trên visual.
-  Dùng **Pin visual** để ghim Line vào Instacart Live. Kiểm điểm hiển thị
+  Đã dùng **Pin visual** để ghim Line vào Instacart Live ngày 29/11/2026. [Ảnh dashboard có tile Line](evidence/ad-bi-08/2026-11-29-live-line.jpg). Kiểm điểm hiển thị
   trước khi thay thế Line thử cũ.
 - Ghim visual Trang 1 sau khi [AD-BI-04](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/77)
   bàn giao báo cáo. Chọn **Pin visual** từ báo cáo đã publish.
 
 Sink có thể gửi nhiều tổng tích lũy cho cùng một phút hoặc gửi lại một
 micro-batch. Với hai dòng cùng phút có 3 và 5 đơn, điểm trên Line là 5.
-[Hướng dẫn ghim visual từ push semantic model](https://learn.microsoft.com/power-bi/service-real-time-streaming#push-semantic-model)
+[Hướng dẫn ghim visual từ push semantic model](https://learn.microsoft.com/power-bi/connect-data/service-real-time-streaming#push-semantic-model)
 
 ### Dọn dòng thử trước demo
 
