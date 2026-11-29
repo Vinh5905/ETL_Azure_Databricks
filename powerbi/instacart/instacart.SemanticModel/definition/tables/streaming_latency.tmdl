@@ -1,0 +1,69 @@
+table streaming_latency
+
+	column event_id
+		dataType: string
+		sourceColumn: event_id
+		summarizeBy: none
+
+	column replay_run_id
+		dataType: string
+		sourceColumn: replay_run_id
+		summarizeBy: none
+
+	column producer_location
+		dataType: string
+		sourceColumn: producer_location
+		summarizeBy: none
+
+	column produced_at
+		dataType: dateTime
+		sourceColumn: produced_at
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	column _enqueued_ts
+		dataType: dateTime
+		sourceColumn: _enqueued_ts
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	column _ingest_ts
+		dataType: dateTime
+		sourceColumn: _ingest_ts
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	column _silver_ts
+		dataType: dateTime
+		sourceColumn: _silver_ts
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	column ms_producer_to_eh
+		dataType: double
+		sourceColumn: ms_producer_to_eh
+		summarizeBy: none
+
+	column ms_eh_to_bronze
+		dataType: double
+		sourceColumn: ms_eh_to_bronze
+		summarizeBy: none
+
+	column ms_end_to_end
+		dataType: double
+		sourceColumn: ms_end_to_end
+		summarizeBy: none
+
+	column eh_region
+		dataType: string
+		sourceColumn: eh_region
+		summarizeBy: none
+
+	column dbx_region
+		dataType: string
+		sourceColumn: dbx_region
+		summarizeBy: none
+
+	partition streaming_latency = m
+		mode: directQuery
+		source = GetDatabricksTable(Text.Start(Schema, Text.Length(Schema) - 4) & "ops", "streaming_latency")

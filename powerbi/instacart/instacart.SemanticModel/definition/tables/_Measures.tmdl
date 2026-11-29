@@ -44,13 +44,53 @@ table _Measures
 		displayFolder: Danh mục
 		formatString: #,0
 
-	measure 'Pair Count as P2' = CALCULATE ( SUM ( product_pair_counts[pair_count] ), USERELATIONSHIP ( product_360[product_id], product_pair_counts[p2] ) )
-		displayFolder: Chi tiết sản phẩm
+	measure 'Pair Count as P2' =
+			CALCULATE ( SUM ( pair_partner[pair_count] ), pair_partner[product_id] > pair_partner[partner_id] )
 		formatString: #,0
+		displayFolder: Chi tiết sản phẩm
 
-	measure 'Orders last 5 min' = CALCULATE ( SUM ( stream_kpi_1m[orders] ), stream_kpi_1m[minute] >= UTCNOW () - TIME ( 0, 5, 0 ) )
+	measure 'Orders last 5 min' =
+			VAR AsOf = UTCNOW ()
+			RETURN COALESCE (
+			    CALCULATE ( SUM ( stream_kpi_1m[orders] ), stream_kpi_1m[minute] >= AsOf - TIME ( 0, 5, 0 ), stream_kpi_1m[minute] <= AsOf ),
+			    0
+			)
 		displayFolder: Vận hành
 		formatString: #,0
+
+	measure 'Stream Updated Through' = MAX ( stream_kpi_1m[minute] )
+		displayFolder: Vận hành
+		formatString: dd/MM/yyyy HH:mm
+
+	measure 'Stream Updated Label' =
+			VAR Latest = [Stream Updated Through]
+			RETURN IF ( ISBLANK ( Latest ), "Chưa có dữ liệu", FORMAT ( Latest, "dd/MM/yyyy HH:mm", "vi-VN" ) )
+		displayFolder: Vận hành
+
+	measure 'Latency p50 (s)' =
+			DIVIDE ( CALCULATE ( PERCENTILE.INC ( streaming_latency[ms_eh_to_bronze], 0.50 ), KEEPFILTERS ( streaming_latency[ms_eh_to_bronze] >= 0 ) ), 1000 )
+		displayFolder: Vận hành
+		formatString: #,0.00
+
+	measure 'Latency p95 (s)' =
+			DIVIDE ( CALCULATE ( PERCENTILE.INC ( streaming_latency[ms_eh_to_bronze], 0.95 ), KEEPFILTERS ( streaming_latency[ms_eh_to_bronze] >= 0 ) ), 1000 )
+		displayFolder: Vận hành
+		formatString: #,0.00
+
+	measure 'DQ Fail Rate' = DIVIDE ( SUM ( dq_results[failed] ), SUM ( dq_results[passed] ) + SUM ( dq_results[failed] ) )
+		displayFolder: Vận hành
+		formatString: 0.00%
+
+	measure 'ST-09 Run' = SELECTEDVALUE ( latency_st09[replay_run_id] )
+		displayFolder: Vận hành
+
+	measure 'ST-09 p50 (s)' = MAX ( latency_st09[p50_seconds] )
+		displayFolder: Vận hành
+		formatString: 0.000
+
+	measure 'ST-09 p95 (s)' = MAX ( latency_st09[p95_seconds] )
+		displayFolder: Vận hành
+		formatString: 0.000
 
 	column Value
 		isHidden

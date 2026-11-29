@@ -318,7 +318,7 @@ Tile real-time cần số mới trong vài giây. Ưu tiên ForEachBatch sink c�
 
 **Việc cần làm**
 
-1. Thêm sink pbi_push và append_flow từ gold.stream_kpi_1m vào gold_stream.py
+1. Thêm `pbi_push` vào `gold_stream.py` để gửi số đơn và số món tích lũy theo phút sau mỗi micro-batch từ `ops.stream_pbi_events`
 2. Đọc push URL bằng dbutils.secrets.get('kv', 'pbi-push-url')
 3. Nếu spike không cho ForEachBatch sink: ghi quyết định dùng dự phòng, không chạy job thứ hai
 4. Chạy continuous với lô nhỏ và quan sát tile
