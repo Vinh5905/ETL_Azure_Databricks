@@ -44,9 +44,10 @@ table _Measures
 		displayFolder: Danh mục
 		formatString: #,0
 
-	measure 'Pair Count as P2' = CALCULATE ( SUM ( product_pair_counts[pair_count] ), USERELATIONSHIP ( product_360[product_id], product_pair_counts[p2] ) )
-		displayFolder: Chi tiết sản phẩm
+	measure 'Pair Count as P2' =
+			CALCULATE ( SUM ( pair_partner[pair_count] ), pair_partner[product_id] > pair_partner[partner_id] )
 		formatString: #,0
+		displayFolder: Chi tiết sản phẩm
 
 	measure 'Orders last 5 min' = CALCULATE ( SUM ( stream_kpi_1m[orders] ), stream_kpi_1m[minute] >= UTCNOW () - TIME ( 0, 5, 0 ) )
 		displayFolder: Vận hành
