@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import logging
-import tempfile
 import os
 import sys
+import tempfile
 from collections.abc import Iterable
 from importlib.metadata import version
 from pathlib import Path
@@ -25,9 +25,9 @@ for source_root in reversed(source_roots):
     if source_root and source_root not in sys.path:
         sys.path.insert(0, source_root)
 
-import ml
-from ml.evaluate_holdout import evaluate_run
-from ml.serving.basket_rules import BasketRules
+import ml  # noqa: E402
+from ml.evaluate_holdout import evaluate_run  # noqa: E402
+from ml.serving.basket_rules import BasketRules  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 MODEL = "instacart.ml.basket_rules"

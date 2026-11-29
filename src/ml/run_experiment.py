@@ -20,12 +20,12 @@ for source_root in reversed(source_roots):
     if source_root and source_root not in sys.path:
         sys.path.insert(0, source_root)
 
-from ml.data import load_transactions, to_rdd
-from ml.fim.dapriori import dapriori
-from ml.fim.datid import datid
-from ml.fim.fpgrowth import fpgrowth
-from ml.fim.rules import gen_rules
-from ml.measure import PeakRss, time_limit
+from ml.data import load_transactions, to_rdd  # noqa: E402
+from ml.fim.dapriori import dapriori  # noqa: E402
+from ml.fim.datid import datid  # noqa: E402
+from ml.fim.fpgrowth import fpgrowth  # noqa: E402
+from ml.fim.rules import gen_rules  # noqa: E402
+from ml.measure import PeakRss, time_limit  # noqa: E402
 
 QUEUE = "instacart.ml.experiment_queue"
 RUNS = "instacart.ml.experiment_runs"
