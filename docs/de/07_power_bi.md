@@ -35,13 +35,14 @@ Lưu bằng *File → Save as → Power BI Project (.pbip)* vào `powerbi/`. Th�
 |---|---|---|---|
 | `dim_date` | Import | Dim | *Mark as date table* theo cột `date` |
 | `dim_department` | Import | Dim, **nơi đặt RLS** | 21 dòng |
+| `dim_aisle` | Import | Dim | Lấy danh sách aisle duy nhất từ `product_360` |
 | `product_360` | Import | Dim sản phẩm + chỉ số | Cột `image_url` đặt *Data category = Image URL* |
 | `kpi_daily` | Import | Fact | |
 | `kpi_by_dow_hour` | Import | Fact | Không nối `dim_date` (không có ngày) |
 | `department_sales` | Import | Fact | Có RLS qua `dim_department` |
 | `product_pair_counts` | Import | Fact | |
 | `bi_user_access` | Import | Bảng tra RLS | Ẩn khỏi report view, không tạo quan hệ |
-| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5 |
+| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Dùng Import với CSV mẫu trong BI-03, chuyển sang DirectQuery cho nguồn thật ở BI-07 |
 | `ops.streaming_latency` | **DirectQuery** | Vận hành | Trang 5 |
 | `ops.dq_results`, `ops.reconciliation` | Import | Vận hành | Trang 5 |
 | `recommendations` (view DS) | Import | Fact | Trang 2: "Gợi ý theo luật" cạnh bảng `product_pair_counts`. Có từ G5 |
@@ -55,6 +56,8 @@ dim_date[date]                  1 ─→ * kpi_daily[order_date]
 dim_date[date]                  1 ─→ * department_sales[order_date]
 dim_department[department_id]   1 ─→ * department_sales[department_id]
 dim_department[department_id]   1 ─→ * product_360[department_id]
+dim_aisle[aisle_id]             1 ─→ * department_sales[aisle_id]
+dim_aisle[aisle_id]             1 ─→ * product_360[aisle_id]
 product_360[product_id]         1 ─→ * product_pair_counts[p1]      (active)
 product_360[product_id]         1 ─→ * product_pair_counts[p2]      (inactive, dùng USERELATIONSHIP)
 product_360[product_id]         1 ─→ * recommendations[product_id]                       (G5)
@@ -84,7 +87,8 @@ Dept Revenue      = SUM ( department_sales[revenue_sim] )
 Dept Items        = SUM ( department_sales[items] )
 Dept Reorder Rate = DIVIDE ( SUM ( department_sales[reordered_items] ), [Dept Items] )
 Promo Item Share  = DIVIDE ( SUM ( department_sales[promo_items] ), [Dept Items] )
-Dept Orders (có mặt ngành) = SUM ( department_sales[orders] )
+Dept Orders (có mặt ngành) =
+IF ( HASONEVALUE ( department_sales[aisle_id] ), SUM ( department_sales[orders] ) )
 
 -- Cặp sản phẩm: xem theo p2 khi người dùng chọn sản phẩm ở vai trò p2
 Pair Count as P2 =
@@ -94,14 +98,14 @@ CALCULATE ( SUM ( product_pair_counts[pair_count] ),
 -- Real-time
 Orders last 5 min =
 CALCULATE ( SUM ( stream_kpi_1m[orders] ),
-            stream_kpi_1m[minute] >= NOW () - TIME ( 0, 5, 0 ) )
+            stream_kpi_1m[minute] >= UTCNOW () - TIME ( 0, 5, 0 ) )
 ```
 
 **Bẫy cộng dồn sai:** `department_sales[orders]` là số đơn **có món** của aisle đó. Một đơn mua ở 3 aisle sẽ được đếm 3 lần khi cộng qua các aisle. Vì vậy:
 - Tổng số đơn **luôn** lấy từ `kpi_daily`.
-- `Dept Orders` chỉ dùng khi đã lọc về một aisle hoặc department, và đặt tên rõ là "có mặt ngành".
+- `Dept Orders` chỉ trả số khi `HASONEVALUE` xác nhận bộ lọc còn đúng một aisle.
 
-`NOW()` trong DirectQuery được tính ở giờ UTC của Service. `stream_kpi_1m[minute]` cũng là UTC, nên không lệch múi giờ.
+`UTCNOW()` dùng cùng múi giờ UTC với `stream_kpi_1m[minute]` trên Desktop và Service.
 
 ## 4. Bốn trang và điều hướng
 
