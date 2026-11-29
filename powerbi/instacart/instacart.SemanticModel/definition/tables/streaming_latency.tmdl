@@ -40,17 +40,17 @@ table streaming_latency
 		formatString: yyyy-MM-dd HH:mm:ss
 
 	column ms_producer_to_eh
-		dataType: int64
+		dataType: double
 		sourceColumn: ms_producer_to_eh
 		summarizeBy: none
 
 	column ms_eh_to_bronze
-		dataType: int64
+		dataType: double
 		sourceColumn: ms_eh_to_bronze
 		summarizeBy: none
 
 	column ms_end_to_end
-		dataType: int64
+		dataType: double
 		sourceColumn: ms_end_to_end
 		summarizeBy: none
 

@@ -22,9 +22,9 @@ LATENCY_TYPES = [
     ("_enqueued_ts", "type datetime"),
     ("_ingest_ts", "type datetime"),
     ("_silver_ts", "type datetime"),
-    ("ms_producer_to_eh", "Int64.Type"),
-    ("ms_eh_to_bronze", "Int64.Type"),
-    ("ms_end_to_end", "Int64.Type"),
+    ("ms_producer_to_eh", "type number"),
+    ("ms_eh_to_bronze", "type number"),
+    ("ms_end_to_end", "type number"),
     ("eh_region", "type text"),
     ("dbx_region", "type text"),
 ]
