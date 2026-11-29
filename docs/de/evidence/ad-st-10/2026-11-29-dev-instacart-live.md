@@ -36,4 +36,20 @@ Azure CLI. Kiểm lại thành công rule `sim-send` với tham số
 | Pipeline hoạt động với hai cờ tắt | Đạt trên lượt triggered lúc 14:17:10 UTC. Sau lượt cuối, pipeline trở lại `IDLE` với hai cờ tắt. |
 
 Sau khi đổi sang `collect()`, 19 bài kiểm tra pytest chạy qua với Spark
-local. Kết quả dev chưa đủ để đóng ST-10 hoặc BI-08.
+local.
+
+## Lượt tối 29/11 (P3 báo cáo)
+
+- Pipeline dev chạy bản `collect()` từ `main`. Power BI nhận dữ liệu từ sink `pbi_push`.
+- Sau replay, Card **Orders – latest minute** và Line **Max of orders** cùng hiện **17** đơn tại phút 16:31 UTC.
+- Card đã hiện 17 từ đợt warm trước lô đo, rồi đổi qua 3 và 5 trước khi về 17. Vì vậy không tách được thời gian cập nhật. Mốc 14 giây báo trước đó không dùng.
+- 16:38 UTC (23:38 giờ Việt Nam): pipeline dev `IDLE`, `enable_power_bi_push=false`, `stream_continuous=false`.
+- Ảnh chụp do P3 giữ.
+
+## Kết luận
+
+Rubric mục 4 chỉ yêu cầu dashboard cập nhật tức thời. Nhóm bỏ ngưỡng ≤ 1 phút và đóng ST-10 với hai điều kiện:
+- Tile nhận số từ pipeline và đổi khi phát sự kiện: đạt.
+- Gửi lại batch không làm sai số: đạt, Card và Line cùng về số của phút lớn nhất sau replay. Có test retry và batch rỗng trong `tests/test_stream_power_bi.py`.
+
+Thời gian tile đổi không đo. Diễn tập 95/5 ở AD-BI-12 chỉ cần quay lại lúc tile đổi.

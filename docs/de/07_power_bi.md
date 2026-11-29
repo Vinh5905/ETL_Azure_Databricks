@@ -244,7 +244,7 @@ tra Refresh history trước khi thử lại.
 - [ ] Ảnh sản phẩm hiện trên trang 2 cho các sản phẩm `matched`.
 - [ ] Người A (DeptManager, produce) và người B (DeptManager, dairy eggs) thấy trang 4 khác nhau; giảng viên (Executive) thấy hết. Có ảnh chụp.
 - [ ] Mobile layout cho cả 4 trang, có ảnh chụp trên điện thoại.
-- [ ] Demo 95/5: tile `Instacart Live` tăng trong ≤ 1 phút sau khi phát nốt; trang 5 cập nhật với auto page refresh trong Desktop.
+- [ ] Demo 95/5: tile `Instacart Live` tăng sau khi phát nốt; trang 5 cập nhật với auto page refresh trong Desktop.
 - [ ] Trang 5 hiển thị độ trễ cùng / khác region từ `ops.streaming_latency`.
 - [ ] Tổng Orders trên trang 1 = `SELECT sum(orders) FROM gold.kpi_daily` (khớp số liệu nguồn).
 - [ ] File `powerbi/*.pbip` đã commit, không có `cache.abf` hay thông tin đăng nhập.

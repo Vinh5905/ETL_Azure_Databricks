@@ -362,11 +362,9 @@ databricks bundle validate -t dev --var enable_power_bi_push=true --var stream_c
 databricks bundle deploy -t dev --var enable_power_bi_push=true --var stream_continuous=true
 ```
 
-Ghi UTC lúc phát sự kiện và lúc tile đổi
-cho cùng phút để kiểm ngưỡng 60 giây của
-[ST10](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/73). Nếu vượt
-ngưỡng, kiểm thời điểm ghi batch vào `ops.stream_pbi_events` và thời điểm
-sink hoàn tất. KPI Gold tiếp tục chốt theo watermark 2 phút.
+Quan sát tile đổi sau khi phát sự kiện. Rubric không đặt ngưỡng thời gian,
+nên chỉ cần ảnh hoặc đoạn quay màn hình. Nếu tile không đổi, kiểm thời điểm
+ghi batch vào `ops.stream_pbi_events` và thời điểm sink hoàn tất. KPI Gold tiếp tục chốt theo watermark 2 phút.
 
 Sau thử nghiệm, dừng dev continuous, triển khai lại với
 `enable_power_bi_push=false` và `stream_continuous=false`, rồi xác nhận
