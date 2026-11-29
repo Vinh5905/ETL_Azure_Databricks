@@ -119,6 +119,11 @@ DIVIDE ( SUM ( dq_results[failed] ), SUM ( dq_results[passed] ) + SUM ( dq_resul
 
 ## 4. Năm trang G4 và điều hướng
 
+Báo cáo dùng [Numerro Theme 1 – Light](../../powerbi/README.md#mở-dự-án-instacart).
+Các panel trắng bo góc trên nền `#F6F8FC`. Màu xanh `#4E7CFF` dành cho số chính,
+màu đỏ `#F65164` đánh dấu ô DQ có lỗi và màu cam `#DC7653` phân biệt phân vị p95.
+KPI có icon nằm trên cùng, biểu đồ chính đặt giữa, biểu đồ phụ bên phải và bảng ở dưới.
+
 | Trang | Visual chính | Bộ lọc / tương tác |
 |---|---|---|
 | **1 · Tổng quan** | Năm thẻ chỉ số, đường doanh thu giả lập theo tháng, cột đơn theo nguồn và bảng **Sản phẩm mua nhiều · toàn kỳ** ở dưới | Bộ lọc khoảng ngày, drill-through từ bảng sản phẩm |
