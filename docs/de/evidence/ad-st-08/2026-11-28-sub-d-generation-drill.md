@@ -64,3 +64,14 @@ tục là `new_generation=g20261129_st08c` và
 `replay_run_id=st08-subd-20261129-replay`. Tại mốc trước, các bộ đếm
 của generation và lượt replay này đều bằng 0, offset nhỏ nhất là `NULL`.
 Azure báo dùng 0/4 vCPU DDSv4 và 0/6 vCPU khu vực East Asia trên Sub D.
+
+## Tiếp tục replay trên namespace mới
+
+- Lượt [bật Event Hubs ngày 29/11](https://github.com/Vinh5905/ETL_Azure_Databricks/actions/runs/46225694184)
+  hoàn tất trên Sub B. Trước khi bật, nhóm tài nguyên stream đã được xác nhận
+  không còn trong các subscription mà tài khoản P3 có thể kiểm tra.
+- `bundle validate --strict` đạt với bundle dev tách riêng. Deploy chỉ cập
+  nhật `pipelines.instacart_stream` sang `g20261129_st08c`, giữ nguyên
+  pipeline ID, các bảng đích và chế độ triggered.
+- Broker xác nhận **50/50** đơn cho lượt `st08-subd-20261129-replay` lúc
+  11:41:25 (04:41:25 UTC). Lô replay dùng đúng 50 mã đơn đã kiểm ở mốc trước.
