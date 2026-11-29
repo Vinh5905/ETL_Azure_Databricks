@@ -44,10 +44,10 @@ và giá trị tile. Nếu cần kiểm tra Line chart bằng hai điểm khác 
 phút gần thời điểm đo và dùng `-Minute` cùng số đơn phân biệt. Hai tile cần
 khớp dữ liệu gửi. Chụp vùng tile và tránh màn hình thông tin tích hợp.
 
-Người có quyền ghi secret trong Key Vault core lưu Push URL dưới tên
-`pbi-push-url` bằng Azure Portal. Bàn giao **tên secret** và xác nhận scope
-`kv` của Databricks có thể đọc nó. Push URL là thông tin xác thực, giữ ngoài
-Git và chat. ST10 dùng model này sau khi xác minh quyền và kết nối.
+P1 đã lưu Push URL vào Key Vault core dưới tên `pbi-push-url` ngày 29/11/2026.
+P3 không cần quyền ghi Key Vault, chỉ cần biết **tên secret**. Push URL là thông
+tin xác thực, giữ ngoài Git và chat. ST10 dùng model này sau khi kiểm pipeline
+dev đọc được secret qua scope `kv` và POST qua Push URL thành công.
 
 ### Kết quả thử ngày 28/11/2026
 
@@ -69,6 +69,6 @@ gửi chung trong một POST qua Entra ID và API trả **HTTP 200**. Lúc 01:11
 trả **HTTP 200** và Card hiển thị **6**.
 [Ảnh Card ở lượt cuối](evidence/ad-bi-08/2026-11-29-live-card.jpg)
 
-Đường Push URL của
-ST10 còn chờ quyền ghi `pbi-push-url` vào Key Vault và kiểm scope `kv` đọc
-được. Visual batch Trang 1 vẫn chờ AD-BI-04.
+Đường Push URL của ST10 còn chờ lượt chạy thử ST-10: pipeline dev đọc
+`kv/pbi-push-url` qua scope `kv` và POST qua Push URL. Visual batch Trang 1 vẫn
+chờ AD-BI-04.
