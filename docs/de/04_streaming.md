@@ -338,6 +338,9 @@ qua Push URL trên cùng model. [Kết quả BI08](https://github.com/Vinh5905/E
 
 Mỗi dòng gửi là số đếm tạm tại thời điểm đọc snapshot cho phút đó.
 `minute` dùng ISO 8601 UTC. Sink chia mảng JSON để mỗi request dưới 15 KB.
+Nếu POST lỗi HTTP hoặc lỗi mạng, sink ghi cảnh báo theo batch và bỏ qua lần
+đẩy đó để các flow khác vẫn chạy. Một POST lỗi mạng có thể đã đến Power BI.
+Sink giữ lỗi cấu hình Push URL, quyền đọc secret và lỗi dữ liệu để pipeline báo lỗi.
 Checkpoint mới bắt đầu từ các commit mới của bảng sự kiện. Khi khởi động lại,
 flow tiếp tục từ checkpoint hiện có. Dùng pipeline dev cách ly và đợi flow đọc
 bảng sẵn sàng trước khi phát lô thử.
@@ -373,7 +376,7 @@ refresh khi trình chiếu theo [07 §6](07_power_bi.md).
 **Demo prod 95/5.** Trước lượt phát 95%, tạo PR bật cả
 `enable_power_bi_push: "true"` và `stream_continuous: "true"` ở target prod.
 Giữ lịch triggered ở trạng thái `PAUSED`. Service principal CI chạy pipeline
-prod cần quyền `READ` trên secret scope `kv`. Đợi CI triển khai và flow
+prod đã có quyền `READ` trên secret scope `kv`. Đợi CI triển khai và flow
 `pbi_events_to_sink` sẵn sàng rồi mới phát 95%. Checkpoint mới chỉ đọc các
 commit mới, vì vậy không bật sink sau khi đã phát xong lượt này.
 Sau demo, dừng continuous và đưa hai cờ về `"false"` qua PR.

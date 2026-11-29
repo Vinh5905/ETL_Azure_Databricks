@@ -67,6 +67,27 @@ def test_sink_reads_new_events_and_loads_secret_at_batch_time(load_pipeline, mon
     push.assert_called_once_with(iterator, secrets.secrets.get.return_value)
 
 
+@pytest.mark.parametrize(
+    "message",
+    ["Power BI trả HTTP 429 khi gửi KPI.", "Chưa xác định được kết quả POST KPI tới Power BI."],
+)
+def test_sink_warns_and_skips_post_failures(load_pipeline, monkeypatch, caplog, message):
+    secrets = Mock()
+    secrets.secrets.get.return_value = "private-example"
+    monkeypatch.setitem(sys.modules, "pyspark.dbutils", SimpleNamespace(DBUtils=Mock(return_value=secrets)))
+    push = Mock(side_effect=power_bi_push.PowerBiPushError(message))
+    monkeypatch.setattr(power_bi_push, "push_kpi_rows", push)
+    definitions, _, _ = load_pipeline(enable_power_bi_push="true")
+    sink = definitions["pbi_push"]
+    monkeypatch.setitem(sink.__globals__, "pbi_minute_totals", Mock())
+
+    sink(Mock(), 17)
+
+    push.assert_called_once()
+    assert f"Bỏ qua POST Power BI ở batch 17: {message}" in caplog.messages
+    assert "private-example" not in caplog.text
+
+
 def test_late_events_republish_the_latest_minute_last(load_pipeline, spark):
     definitions, _, _ = load_pipeline(enable_power_bi_push="true")
     totals = definitions["pbi_minute_totals"]

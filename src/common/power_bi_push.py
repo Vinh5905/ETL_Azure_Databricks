@@ -12,6 +12,10 @@ _HOST = "api.powerbi.com"
 _MAX_PAYLOAD_BYTES = 14_000
 
 
+class PowerBiPushError(RuntimeError):
+    """Lỗi giao nhận đã lược bỏ URL, khóa và nội dung phản hồi."""
+
+
 def _payloads(rows: Iterable[tuple[int, int, int]]) -> Iterator[bytes]:
     payload = bytearray(b"[")
     for minute_epoch, orders, items in rows:
@@ -58,6 +62,6 @@ def push_kpi_rows(rows: Iterable[tuple[int, int, int]], push_url: str) -> None:
                 response = conn.getresponse()
                 status = response.status
         except (HTTPException, OSError):
-            raise RuntimeError("Chưa xác định được kết quả POST KPI tới Power BI.") from None
+            raise PowerBiPushError("Chưa xác định được kết quả POST KPI tới Power BI.") from None
         if not 200 <= status < 300:
-            raise RuntimeError(f"Power BI trả HTTP {status} khi gửi KPI.")
+            raise PowerBiPushError(f"Power BI trả HTTP {status} khi gửi KPI.")

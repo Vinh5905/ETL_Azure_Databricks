@@ -1,16 +1,19 @@
 """Tổng hợp Gold theo thời điểm Event Hubs nhận bản tin và đo độ trễ từng chặng."""
 
+import logging
+
 from pyspark import pipelines as dp
 from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from common.dq import EVENT_RULES
-from common.power_bi_push import push_kpi_rows
+from common.power_bi_push import PowerBiPushError, push_kpi_rows
 
 spark = SparkSession.active()
 CATALOG = spark.conf.get("catalog")
 GOLD = spark.conf.get("gold")
 OPS = spark.conf.get("ops")
+LOGGER = logging.getLogger(__name__)
 
 
 def table_name(schema: str, name: str) -> str:
@@ -129,13 +132,16 @@ if spark.conf.get("enable_power_bi_push", "false").lower() == "true":
         )
 
     @dp.foreach_batch_sink(name="pbi_push")
-    def pbi_push(df: DataFrame, _batch_id: int) -> None:
+    def pbi_push(df: DataFrame, batch_id: int) -> None:
         from pyspark.dbutils import DBUtils
 
         session = df.sparkSession
         rows = pbi_minute_totals(df, session.table(PBI_EVENTS))
         url = DBUtils(session).secrets.get("kv", "pbi-push-url")
-        push_kpi_rows(rows.toLocalIterator(), url)
+        try:
+            push_kpi_rows(rows.toLocalIterator(), url)
+        except PowerBiPushError as error:
+            LOGGER.warning("Bỏ qua POST Power BI ở batch %s: %s", batch_id, error)
 
     @dp.append_flow(target="pbi_push", name="pbi_events_to_sink")
     def pbi_events_to_sink() -> DataFrame:
