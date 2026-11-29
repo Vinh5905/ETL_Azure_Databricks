@@ -17,7 +17,7 @@ Run benchmark `746048303698296` hoàn thành cả ba cấu hình.
 Run `1086376174301715` chạy `evaluate_holdout --all-e7`. Các dòng validation dùng 62.232 đơn và dòng baseline test dùng 62.132 đơn. Chỉ số dưới đây tính theo phần trăm.
 
 | MinSupport | MinConfidence | Tập | HitRate | Precision | Recall | Coverage đơn | Coverage danh mục | HitRate chỉ dùng luật |
-|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+|---:|---:|---|---:|---:|---:|---:|---:|---:|
 | 0,001 | 0,1 | val | 24,2432 | 2,9711 | 6,1618 | 74,0616 | 0,1369 | 18,8697 |
 | 0,001 | 0,2 | val | 23,2935 | 2,8100 | 5,7893 | 64,9200 | 0,0845 | 8,9841 |
 | 0,001 | 0,3 | val | 23,0685 | 2,7801 | 5,7016 | 18,1739 | 0,0604 | 1,7065 |
