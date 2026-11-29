@@ -397,7 +397,14 @@
             }
           },
           "selector": {
-            "metadata": "Sum(dq_results.failed)"
+            "metadata": "Sum(dq_results.failed)",
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 0
+                }
+              }
+            ]
           }
         }
       ]
