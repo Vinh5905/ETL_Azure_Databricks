@@ -76,6 +76,10 @@ Ba lượt FP-Growth product 100% tạo 1.811, 590 và 92 dòng luật ở các 
 | Popularity | val | 22,9062 | 2,7590 | 5,6376 | 0 |
 | Popularity | test | 22,9544 | 2,7701 | 5,6444 | 0 |
 
+![HitRate@10 và Precision@10 theo MinConfidence và MinSupport trên validation, với đường baseline popularity](figures/ds-e7-validation.png)
+
+Hình E7 dùng số liệu từ run holdout `1086376174301715` trên 62.232 đơn validation. Hai trục tung dùng khoảng hẹp quanh baseline để thấy chênh lệch giữa các cấu hình.
+
 Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đầu trong bốn cấu hình đạt coverage đơn từ 50%. HitRate@10 có bù món phổ biến cao hơn baseline **1,34 điểm phần trăm** trên validation. Chỉ dùng luật cho HitRate@10 **18,87%**, thấp hơn popularity **4,04 điểm phần trăm**. Hai số đo lần lượt phản ánh hành vi API và đóng góp riêng của luật. Kết luận trên test của cấu hình được đăng ký sẽ bổ sung từ job `ds_champion`.
 
 ### Cách tổng hợp lưới E2–E5
