@@ -82,10 +82,15 @@ Power BI đọc gold qua serverless SQL warehouse bằng Entra ID; nguồn repor
 
 **Xong khi**
 
-- [ ] Desktop tải được dữ liệu gold qua warehouse
-- [ ] Git không chứa cache.abf hay thông tin đăng nhập
-- [ ] P3 có Pro hoặc trial còn hạn tới buổi demo, ngày hết hạn đã ghi
-- [ ] P1 xác nhận mở được report thử bằng Desktop hoặc bản PDF
+- [x] Desktop tải được dữ liệu gold qua warehouse
+- [x] Git không chứa cache.abf hay thông tin đăng nhập
+- [x] P3 có Pro hoặc trial còn hạn tới buổi demo, ngày hết hạn đã ghi
+- [x] P1 xác nhận mở được report thử bằng Desktop hoặc bản PDF
+
+Bằng chứng ngày 29/11/2026 ([PR #226](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/226)):
+Desktop Refresh gold qua `wh-instacart-bi` bằng Entra ID ra 3.346.083 đơn và 33.819.106 món, khớp G4 ở #59.
+Trial Pro của P3 hết hạn 17/01/2027, sau buổi demo.
+P1 mở bản PDF report, xác nhận ở [comment #226](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/226#issuecomment-7252909041).
 
 ### AD-BI-03
 
