@@ -22,11 +22,11 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 | Thí nghiệm | Chỉ số cần báo cáo | Run keys / bằng chứng | Kết quả |
 |---|---|---|---|
 | E1 · kiểm đúng đắn | 3 cấp, scale 10%, 321.030 giao dịch mỗi cấp | Job run `832149813436594`; run keys bên dưới | Cả ba cấp: itemsets và luật một vế phải khớp giữa DApriori, DATID và MLlib FP-Growth (`check_passed = true`) |
-| E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Chờ số liệu | Chờ số liệu |
-| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Chờ số liệu | Chờ số liệu |
-| E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Chờ số liệu | Chờ số liệu |
-| E5 · song song hóa | thời gian, speedup và efficiency theo core | Chờ số liệu | Chờ số liệu |
-| E7 · holdout | HitRate/Precision/Recall@10 và coverage cho champion/baseline trên val và test | Chờ số liệu | Chờ số liệu |
+| E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Job `138435865410884` | 99 lượt dự kiến, chờ kết quả |
+| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884` | 45 lượt dự kiến, chờ kết quả |
+| E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Job `138435865410884` | 36 lượt dự kiến, chờ kết quả |
+| E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`; statement `01f1ebf0-1223-1806-a6c0-7f834f45f905` | 33/54 lượt đã ghi `ok` trước khi tách job |
+| E7 · holdout | HitRate/Precision/Recall@10 và coverage cho cấu hình luật và baseline | Job `746048303698296`, `1086376174301715`; statement `01f1ebec-f767-10d7-a5ea-ef178492eb13` | Đủ 9 cấu hình val và baseline val/test. Chờ chấm champion trên test. |
 
 ### Đối chiếu với bài báo
 
@@ -66,7 +66,23 @@ Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộn
 
 **Hiệu năng:** E2–E5 sẽ được phân tích bằng thời gian driver, bộ nhớ tăng thêm, số itemset/luật, speedup và efficiency theo định nghĩa ở [docs/ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md). `peak_mem_mb` là mức tăng so với baseline trong JVM dùng chung, không phải tổng bộ nhớ tiến trình. Không so sánh trực tiếp thời gian giữa các nền tảng khác nhau.
 
-**E7 và kết luận:** điền metric val/test của champion và popularity, run key được chọn, số luật và kết luận hơn/kém baseline sau khi job `ds_champion` hoàn tất. Kể cả kết quả âm tính sẽ được báo cáo nguyên trạng.
+### E7 · Chất lượng gợi ý trên holdout
+
+Ba lượt FP-Growth product 100% tạo 1.811, 590 và 92 dòng luật ở các MinSupport 0,001, 0,002 và 0,005. Từ ba bộ luật này, chấm 9 tổ hợp trên 62.232 đơn validation. Baseline popularity được chấm trên cùng 62.232 đơn validation và 62.132 đơn test.
+
+| Cấu hình | Tập | HitRate@10 (%) | Precision@10 (%) | Recall@10 (%) | Coverage đơn (%) |
+|---|---|---:|---:|---:|---:|
+| Luật 0,001 / 0,1 có bù món phổ biến | val | 24,2432 | 2,9711 | 6,1618 | 74,0616 |
+| Popularity | val | 22,9062 | 2,7590 | 5,6376 | 0 |
+| Popularity | test | 22,9544 | 2,7701 | 5,6444 | 0 |
+
+Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đầu trong bốn cấu hình đạt coverage đơn từ 50%. HitRate@10 có bù món phổ biến cao hơn baseline **1,34 điểm phần trăm** trên validation. Chỉ dùng luật cho HitRate@10 **18,87%**, thấp hơn popularity **4,04 điểm phần trăm**. Hai số đo lần lượt phản ánh hành vi API và đóng góp riêng của luật. Kết luận trên test của cấu hình được đăng ký sẽ bổ sung từ job `ds_champion`.
+
+### Cách tổng hợp lưới E2–E5
+
+- Tính trung vị trên các lần `ok`, ghi riêng số lần `timeout` trong ba lần lặp để thể hiện giới hạn. Với lưới aisle ở MinSupport thấp và k không giới hạn, số lần timeout giúp đối chiếu tác động của ngưỡng với bài báo.
+- E2 vẽ thời gian, bộ nhớ, tập mục và luật theo MinSupport ở từng cấp. E3 vẽ thời gian và bộ nhớ theo số giao dịch. E4 đặt trục theo top-N và ghi riêng trường hợp giữ mọi item.
+- E5 đối chiếu cùng thuật toán, cấp, dữ liệu và ngưỡng. Lấy trung vị thời gian ở 1 core chia cho trung vị ở n core để tính speedup. Hiệu suất bằng speedup chia cho n. Nếu thiếu lượt `ok` để tính một tỷ lệ, hiển thị trạng thái thiếu.
 
 ## Giới hạn và hướng mở rộng
 
