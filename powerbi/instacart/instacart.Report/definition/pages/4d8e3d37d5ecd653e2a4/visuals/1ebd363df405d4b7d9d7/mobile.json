@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.10.0/schema.json",
   "position": {
-    "x": 166,
-    "y": 296,
-    "z": 500,
-    "height": 106,
+    "x": 0,
+    "y": 220,
     "width": 158,
-    "tabOrder": 500
+    "height": 98,
+    "z": 160,
+    "tabOrder": 160
   },
   "objects": {
     "labels": [
@@ -15,7 +15,7 @@
           "fontSize": {
             "expr": {
               "Literal": {
-                "Value": "22D"
+                "Value": "24D"
               }
             }
           }

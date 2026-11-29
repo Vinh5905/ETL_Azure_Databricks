@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "36734f6dd02f94b713f4",
   "position": {
-    "x": 30,
-    "y": 77,
+    "x": 176,
+    "y": 74,
     "height": 36,
-    "width": 955,
-    "z": 100,
-    "tabOrder": 100
+    "width": 573,
+    "z": 110,
+    "tabOrder": 110
   },
   "visual": {
     "visualType": "textbox",
@@ -20,11 +20,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Chọn một nhóm sản phẩm để xem số đơn. Chọn một sản phẩm để mở trang chi tiết.",
+                    "value": "Chọn nhóm để xem số đơn. Chọn sản phẩm để mở chi tiết.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",
-                      "color": "#527069",
                       "fontWeight": "semibold"
                     }
                   }
@@ -34,6 +33,7 @@
           }
         }
       ]
-    }
+    },
+    "visualContainerObjects": {}
   }
 }
