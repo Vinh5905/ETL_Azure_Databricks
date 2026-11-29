@@ -30,7 +30,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Theo tuần'"
+                  "Value": "'Theo ngày'"
                 }
               }
             },

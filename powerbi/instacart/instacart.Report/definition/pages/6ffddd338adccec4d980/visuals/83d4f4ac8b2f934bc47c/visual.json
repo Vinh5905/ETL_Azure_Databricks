@@ -24,12 +24,12 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "iso_year_week"
+                  "Property": "date"
                 }
               },
-              "queryRef": "dim_date.iso_year_week",
-              "nativeQueryRef": "iso_year_week",
-              "displayName": "Tuần ISO",
+              "queryRef": "dim_date.date",
+              "nativeQueryRef": "date",
+              "displayName": "Ngày",
               "active": true
             }
           ]
@@ -48,7 +48,8 @@
                 }
               },
               "queryRef": "_Measures.Orders",
-              "nativeQueryRef": "Orders"
+              "nativeQueryRef": "Orders",
+              "displayName": "Đơn hàng"
             }
           ]
         }
@@ -63,7 +64,7 @@
                     "Entity": "dim_date"
                   }
                 },
-                "Property": "iso_year_week"
+                "Property": "date"
               }
             },
             "direction": "Ascending"
@@ -85,7 +86,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Xu hướng đơn hàng theo tuần'"
+                  "Value": "'Xu hướng đơn hàng theo ngày'"
                 }
               }
             },
@@ -135,6 +136,21 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
                 }
               }
             }

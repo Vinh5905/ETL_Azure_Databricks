@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.0.0/schema.json",
-  "displayName": "Theo tuần",
+  "displayName": "Theo ngày",
   "name": "b2411beaa4c65ae382c0",
   "options": {
     "suppressData": true
