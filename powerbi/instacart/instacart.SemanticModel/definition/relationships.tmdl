@@ -30,3 +30,7 @@ relationship 1c9d0ae3-5ff6-5af0-b766-ac6070358a3b
 relationship 60558568-4bf3-5591-be20-c70f34278c0a
 	fromColumn: product_360.aisle_id
 	toColumn: dim_aisle.aisle_id
+
+relationship 06c1be14-fbcf-4ed6-905b-e0d8b484fb5e
+	fromColumn: pair_partner.product_id
+	toColumn: product_360.product_id

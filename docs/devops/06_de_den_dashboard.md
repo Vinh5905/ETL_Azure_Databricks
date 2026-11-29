@@ -39,7 +39,7 @@
 | `azapi_resource` (`Microsoft.DataFactory/factories/datasets`) | Mọi dataset trong `adf/datasets/*.json` | P2 soạn hợp đồng dataset (file dạng `{name, properties}`, `name` phải trùng tên file). Stack đọc cả thư mục bằng `fileset()` và gửi nguyên `properties`, nên thêm hay sửa dataset chỉ cần sửa JSON. Không dùng `azurerm_data_factory_custom_dataset` vì resource đó gán `defaultValue` cho mọi tham số, làm tham số bắt buộc thành tùy chọn |
 | `azapi_resource` (`Microsoft.DataFactory/factories/pipelines`) | Mọi `adf/pipelines/*.json` | Gửi nguyên mảng activities. `concurrency` và `parameters` lấy từ `adf/pipeline_settings/<tên>.json`; tham số giữ kiểu String và `defaultValue` như file. ADF từ chối pipeline gọi pipeline chưa có, nên stack đọc các `referenceName` dạng `pl_*` trong JSON và xếp pipeline vào 4 tầng (`pipeline_tier0` không gọi pipeline nào, tầng sau chỉ gọi tầng trước; `pl_master` ở tầng 3). Pipeline lồng quá 4 tầng làm plan lỗi. Thêm pipeline ingest mới chỉ cần thêm 2 file JSON (AD-OPS-25b) |
 | `data "databricks_job"` | Job ID cho `pl_ingest_off`, `pl_master` | Tra theo tên job prod (`instacart-off-crawler`, `instacart-batch-medallion`) rồi điền vào `defaultValue` của `off_job_id`, `batch_job_id` (AD-OPS-26). Chưa có job prod thì plan lỗi, nên stack chỉ apply sau `bundle deploy -t prod` |
-| `azurerm_data_factory_trigger_schedule` | `tr_master_daily` | `pl_master` 02:00 hằng ngày, `SE Asia Standard Time`. `activated = var.triggers_on` (mặc định `false` để không tốn tiền) |
+| `azurerm_data_factory_trigger_schedule` | `tr_master_daily` | `pl_master` 02:00 hằng ngày, `SE Asia Standard Time`. `activated = var.triggers_on` (mặc định `false` để không tốn tiền). `end_time = var.trigger_end_time` (mặc định `null`, không giới hạn): đặt mốc này khi chỉ muốn chạy vài lượt rồi tự dừng |
 
 **Các pipeline:**
 
@@ -96,7 +96,7 @@ Chạy ở máy local hoặc GitHub Codespace. Đọc `order_products__train` r�
 | 5 | Chạy `pl_master` → bronze/silver/gold | P2 | Trigger now; kiểm tra G3 |
 | 6 | Bật Event Hubs, chạy simulator khoảng 95% tập train | P3 | `stream-toggle up`, simulator |
 | 7 | Chạy pipeline streaming tới silver/gold | P3 | `bundle run instacart_stream` |
-| 8 | Bật trigger hằng ngày | P1 | `triggers_on = true` qua PR |
+| 8 | Bật trigger hằng ngày | P1 | `triggers_on = true` qua PR; muốn chỉ chạy một lượt thì đặt thêm `trigger_end_time` |
 | 9 | Dựng Power BI (mục 5) | P3 | — |
 
 ## 4. Lớp phục vụ (serving) cho Power BI: thang dự phòng
@@ -149,10 +149,10 @@ Bảng gold dành cho Power BI phải **nhỏ và đã tổng hợp sẵn**. Kh�
 
 **Cách triển khai push:**
 1. P3 tạo *streaming semantic model* kiểu API và lấy **push URL**. URL này chứa key, nên lưu vào Key Vault với tên `pbi-push-url`.
-2. Task `pair_counts_gold` trong `foreachBatch` gửi POST các KPI tổng hợp của micro-batch (số đơn, doanh thu giả lập, top cặp) tới push URL.
+2. Flow `pbi_events_to_sink` đọc `ops.stream_pbi_events`. ForEachBatch sink gửi số đơn và số món tích lũy theo phút UTC sau mỗi micro-batch có dữ liệu mới. Xem cách cấu hình và đối soát retry ở [de/04 §4.5](../de/04_streaming.md#45-đẩy-số-lên-tile-power-bi-push-semantic-model).
 3. Ghim tile streaming lên **dashboard** Power BI cạnh các visual của report.
 
-Trong buổi demo, khi phát nốt khoảng 5% đơn còn lại, tile sẽ nhảy số sau vài giây. Các trang DirectQuery thì cập nhật khi bấm *Refresh visuals*.
+Trong buổi demo, ghi thời gian từ lúc phát nốt phần đơn còn lại đến khi tile đổi số. Các trang DirectQuery dùng KPI Gold đã chốt và cập nhật khi bấm *Refresh visuals*.
 
 ### 5.4 Bảo mật: chia sẻ và RLS (1 điểm)
 
