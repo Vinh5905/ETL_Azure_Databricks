@@ -145,7 +145,7 @@ Hai trang KPI theo thời gian: thẻ KPI, xu hướng doanh thu giả lập, he
 1. Trang 1: 5 thẻ KPI, đường Revenue theo year_month, cột Orders theo source, slicer ngày
 2. Ghi rõ doanh thu là giả lập trên trang
 3. Trang 3: ma trận order_dow × order_hour_of_day, đường Orders theo ngày
-4. Tạo 2 bookmark Theo giờ / Theo tuần và nút gán bookmark
+4. Tạo 2 bookmark Theo giờ / Theo ngày và nút gán bookmark
 
 **Đầu ra**
 
