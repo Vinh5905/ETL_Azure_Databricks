@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "1d95587492fbee7b1c5b",
   "position": {
-    "x": 26,
-    "y": 240,
-    "height": 452,
-    "width": 300,
-    "z": 100,
-    "tabOrder": 100
+    "x": 466,
+    "y": 233,
+    "height": 210,
+    "width": 381,
+    "z": 70,
+    "tabOrder": 70
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -44,11 +44,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Latency p50 (ms)"
+                  "Property": "Latency p50 (s)"
                 }
               },
-              "queryRef": "_Measures.Latency p50 (ms)",
-              "nativeQueryRef": "Latency p50 (ms)"
+              "queryRef": "_Measures.Latency p50 (s)",
+              "nativeQueryRef": "Latency p50 (s)",
+              "displayName": "p50 (giây)"
             },
             {
               "field": {
@@ -58,11 +59,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Latency p95 (ms)"
+                  "Property": "Latency p95 (s)"
                 }
               },
-              "queryRef": "_Measures.Latency p95 (ms)",
-              "nativeQueryRef": "Latency p95 (ms)"
+              "queryRef": "_Measures.Latency p95 (s)",
+              "nativeQueryRef": "Latency p95 (s)",
+              "displayName": "p95 (giây)"
             }
           ]
         }
@@ -82,7 +84,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Độ trễ EH → Bronze (ms)'"
+                  "Value": "'Độ trễ vận hành (giây)'"
                 }
               }
             },
@@ -132,6 +134,55 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Prod theo lịch 15 phút, gồm thời gian chờ'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -43,8 +43,9 @@ Lưu bằng *File → Save as → Power BI Project (.pbip)* vào `powerbi/`. Th�
 | `product_pair_counts` | Import | Fact | |
 | `pair_partner` | Import | Fact | Hai hướng từ mỗi cặp Gold. Ghi tên sản phẩm đi kèm và tính độ tin cậy cho từng hướng. |
 | `bi_user_access` | Import | Bảng tra RLS | Ẩn khỏi report view, không tạo quan hệ |
-| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Dùng Import với CSV mẫu trong BI-03, chuyển sang DirectQuery cho nguồn thật ở BI-07 |
+| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Bản sao mẫu chỉ dùng Import với CSV |
 | `ops.streaming_latency` | **DirectQuery** | Vận hành | Trang 5 |
+| `latency_st09` | Import | Đối chiếu độ trễ | Hai lượt continuous của ST-09 |
 | `ops.dq_results`, `ops.reconciliation` | Import | Vận hành | Trang 5 |
 | `recommendations` (view DS) | Import | Fact | Trang 2: "Gợi ý theo luật" cạnh bảng `product_pair_counts`. Có từ G5 |
 | `association_rules` (view DS) | Import | Fact | Trang 6. Không nối `dim_department` nên RLS không lọc bảng này: luật là tri thức chung, không phải số bán theo ngành |
@@ -98,8 +99,16 @@ CALCULATE ( SUM ( pair_partner[pair_count] ), pair_partner[product_id] > pair_pa
 
 -- Real-time
 Orders last 5 min =
-CALCULATE ( SUM ( stream_kpi_1m[orders] ),
-            stream_kpi_1m[minute] >= UTCNOW () - TIME ( 0, 5, 0 ) )
+VAR AsOf = UTCNOW ()
+RETURN COALESCE (
+    CALCULATE ( SUM ( stream_kpi_1m[orders] ),
+                stream_kpi_1m[minute] >= AsOf - TIME ( 0, 5, 0 ),
+                stream_kpi_1m[minute] <= AsOf ),
+    0
+)
+Stream Updated Through = MAX ( stream_kpi_1m[minute] )
+DQ Fail Rate =
+DIVIDE ( SUM ( dq_results[failed] ), SUM ( dq_results[passed] ) + SUM ( dq_results[failed] ) )
 ```
 
 **Bẫy cộng dồn sai:** `department_sales[orders]` là số đơn **có món** của aisle đó. Một đơn mua ở 3 aisle sẽ được đếm 3 lần khi cộng qua các aisle. Vì vậy:
@@ -116,7 +125,7 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 | **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`pair_partner` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
 | **3 · Bộ lọc 1: thời gian mua** | Ma trận nhiệt `order_dow` × `order_hour_of_day` (`kpi_by_dow_hour`); đường Orders theo ngày | Slicer ngày; bookmark "Theo giờ" / "Theo ngày" |
 | **4 · Bộ lọc 2: danh mục** | Treemap Dept Revenue theo department → aisle; bảng top sản phẩm (`product_360`); cột Promo Item Share | Slicer department / aisle; chuột phải → *Drill through* sang trang 2 |
-| 5 · Vận hành & real-time | Thẻ `Orders last 5 min`; đường `stream_kpi_1m`; p50/p95 độ trễ theo `eh_region`; bảng `dq_results` (nhãn pipeline ưu tiên `pipeline_name`), `reconciliation` | Auto page refresh (mục 6) |
+| 5 · Vận hành & real-time | Đơn trong 5 phút, mốc cập nhật UTC, đường KPI trong 60 phút. Độ trễ vận hành theo lượt phát lại và so sánh ST-09. DQ theo tập dữ liệu và luật, đối soát theo ngày và tầng | Auto page refresh (mục 6) |
 | 6 · Luật kết hợp (G5) | Bảng luật (vế trái → vế phải, support, confidence, lift); scatter support × confidence, cỡ điểm theo lift; thẻ số luật | Slicer `confidence`, `lift`, `antecedent_size`; drill-through sang trang 2 theo `consequent_product_id` |
 | 7 · Thực nghiệm thuật toán (G5) | Thời gian theo MinSupp / quy mô / số item; speedup và efficiency theo core; MapReduce và Spark; HitRate@10 kèm baseline | Slicer `experiment`, `grain`, `platform`, `algo`; bookmark "Hiệu năng" / "Chất lượng luật". Danh sách biểu đồ ở [ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md) |
 

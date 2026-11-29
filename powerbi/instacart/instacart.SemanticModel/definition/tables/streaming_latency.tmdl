@@ -65,11 +65,5 @@ table streaming_latency
 		summarizeBy: none
 
 	partition streaming_latency = m
-		mode: import
-		source =
-			let
-			    Sample = Table.PromoteHeaders(Csv.Document(Text.ToBinary(SampleCsv[streaming_latency]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
-			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Text.Start(Schema, Text.Length(Schema) - 4) & "ops", "streaming_latency"),
-			    Typed = Table.TransformColumnTypes(Source, {{"event_id", type text}, {"replay_run_id", type text}, {"producer_location", type text}, {"produced_at", type datetime}, {"_enqueued_ts", type datetime}, {"_ingest_ts", type datetime}, {"_silver_ts", type datetime}, {"ms_producer_to_eh", Int64.Type}, {"ms_eh_to_bronze", Int64.Type}, {"ms_end_to_end", Int64.Type}, {"eh_region", type text}, {"dbx_region", type text}}, "en-US")
-			 in
-			    Typed
+		mode: directQuery
+		source = GetDatabricksTable(Text.Start(Schema, Text.Length(Schema) - 4) & "ops", "streaming_latency")

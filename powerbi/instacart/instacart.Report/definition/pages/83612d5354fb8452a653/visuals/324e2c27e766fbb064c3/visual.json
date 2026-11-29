@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "324e2c27e766fbb064c3",
   "position": {
-    "x": 346,
-    "y": 381,
-    "height": 311,
-    "width": 446,
-    "z": 100,
-    "tabOrder": 100
+    "x": 26,
+    "y": 460,
+    "height": 232,
+    "width": 612,
+    "z": 90,
+    "tabOrder": 90
   },
   "visual": {
     "visualType": "tableEx",
@@ -39,12 +39,27 @@
                       "Entity": "dq_results"
                     }
                   },
+                  "Property": "dataset"
+                }
+              },
+              "queryRef": "dq_results.dataset",
+              "nativeQueryRef": "dataset",
+              "displayName": "Tập dữ liệu"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_results"
+                    }
+                  },
                   "Property": "expectation"
                 }
               },
               "queryRef": "dq_results.expectation",
               "nativeQueryRef": "expectation",
-              "displayName": "Kiểm tra"
+              "displayName": "Luật"
             },
             {
               "field": {
@@ -75,9 +90,41 @@
               "queryRef": "dq_results.failed",
               "nativeQueryRef": "failed",
               "displayName": "Lỗi"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "DQ Fail Rate"
+                }
+              },
+              "queryRef": "_Measures.DQ Fail Rate",
+              "nativeQueryRef": "DQ Fail Rate",
+              "displayName": "Tỷ lệ lỗi"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "DQ Fail Rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "visualContainerObjects": {
@@ -144,6 +191,55 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lượt cập nhật mới nhất của mỗi pipeline'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             }

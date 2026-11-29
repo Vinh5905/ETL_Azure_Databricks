@@ -2,9 +2,9 @@ table reconciliation
 
 	column check_date
 		dataType: dateTime
+		formatString: dd/MM/yyyy
 		sourceColumn: check_date
 		summarizeBy: none
-		formatString: yyyy-MM-dd
 
 	column check_name
 		dataType: string
@@ -50,6 +50,10 @@ table reconciliation
 	column config_hash
 		dataType: string
 		sourceColumn: config_hash
+		summarizeBy: none
+
+	column Status = IF ( reconciliation[passed], "Đạt", "Không đạt" )
+		dataType: string
 		summarizeBy: none
 
 	partition reconciliation = m

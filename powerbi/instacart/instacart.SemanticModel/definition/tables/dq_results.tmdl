@@ -52,9 +52,12 @@ table dq_results
 			let
 			    Sample = Table.PromoteHeaders(Csv.Document(Text.ToBinary(SampleCsv[dq_results]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
 			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Text.Start(Schema, Text.Length(Schema) - 4) & "ops", "dq_results"),
-			    Typed = Table.TransformColumnTypes(Source, {{"update_id", type text}, {"pipeline", type text}, {"flow", type text}, {"dataset", type text}, {"expectation", type text}, {"passed", Int64.Type}, {"failed", Int64.Type}, {"at", type datetime}, {"pipeline_name", type text}}, "en-US")
+			    Typed = Table.TransformColumnTypes(Source, {{"update_id", type text}, {"pipeline", type text}, {"flow", type text}, {"dataset", type text}, {"expectation", type text}, {"passed", Int64.Type}, {"failed", Int64.Type}, {"at", type datetime}, {"pipeline_name", type text}}, "en-US"),
+			    Updates = Table.Group(Table.SelectColumns(Typed, {"pipeline", "update_id", "at"}), {"pipeline", "update_id"}, {{"last_at", each List.Max([at]), type nullable datetime}}),
+			    Latest = Table.Group(Updates, {"pipeline"}, {{"latest_update_id", each Table.First(Table.Sort(_, {{"last_at", Order.Descending}, {"update_id", Order.Descending}}))[update_id], type text}}),
+			    InScope = Table.NestedJoin(Typed, {"pipeline", "update_id"}, Latest, {"pipeline", "latest_update_id"}, "LatestUpdate", JoinKind.Inner)
 			 in
-			    Typed
+			    Table.RemoveColumns(InScope, {"LatestUpdate"})
 
 	column 'Pipeline label' = COALESCE ( dq_results[pipeline_name], dq_results[pipeline] )
 		dataType: string

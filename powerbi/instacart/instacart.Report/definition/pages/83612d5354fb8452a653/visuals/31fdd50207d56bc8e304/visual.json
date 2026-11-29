@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "31fdd50207d56bc8e304",
   "position": {
-    "x": 809,
-    "y": 381,
-    "height": 311,
-    "width": 444,
+    "x": 653,
+    "y": 460,
+    "height": 232,
+    "width": 601,
     "z": 100,
     "tabOrder": 100
   },
@@ -24,12 +24,42 @@
                       "Entity": "reconciliation"
                     }
                   },
+                  "Property": "check_date"
+                }
+              },
+              "queryRef": "reconciliation.check_date",
+              "nativeQueryRef": "check_date",
+              "displayName": "Ngày"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "stage"
+                }
+              },
+              "queryRef": "reconciliation.stage",
+              "nativeQueryRef": "stage",
+              "displayName": "Tầng"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
                   "Property": "check_name"
                 }
               },
               "queryRef": "reconciliation.check_name",
               "nativeQueryRef": "check_name",
-              "displayName": "Kiểm tra"
+              "displayName": "Đối soát"
             },
             {
               "field": {
@@ -69,15 +99,32 @@
                       "Entity": "reconciliation"
                     }
                   },
-                  "Property": "passed"
+                  "Property": "Status"
                 }
               },
-              "queryRef": "reconciliation.passed",
-              "nativeQueryRef": "passed",
-              "displayName": "Đạt"
+              "queryRef": "reconciliation.Status",
+              "nativeQueryRef": "Status",
+              "displayName": "Kết quả"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "reconciliation"
+                  }
+                },
+                "Property": "check_date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "visualContainerObjects": {
@@ -144,6 +191,41 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             }
