@@ -522,7 +522,7 @@ Mốc DS-2: số liệu theo MinSupport, quy mô, số item và số core cho 3 
 - **Hoàn tất còn cần:** [AD-DS-12](05_data_science.md#ad-ds-12) [#97](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/97)
 - **Mở khóa:** [AD-DS-16](05_data_science.md#ad-ds-16) (bắt đầu)
 
-Mốc DS-3, chạy song song DS-2: đo thật MapReduce và Spark trên cùng cụm, phần bổ sung cho lập luận của bài báo. Kết quả vào Azure qua ds-data/inbox và task ingest_local. Phần Hadoop do P4 làm (docs/00 §7).
+Mốc DS-3, làm sau DS-4 (đợt B, ưu tiên từ 2026-11-28): đo thật MapReduce và Spark trên cùng cụm, phần bổ sung cho lập luận của bài báo. Kết quả vào Azure qua ds-data/inbox và job chạy tay `ds_ingest_local`. Phần Hadoop do P4 làm (docs/00 §7).
 
 **Việc cần làm**
 
