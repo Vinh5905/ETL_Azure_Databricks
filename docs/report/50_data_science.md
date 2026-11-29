@@ -1,14 +1,14 @@
-# Chương 4 · Khai phá tập mục phổ biến và gợi ý giỏ hàng
+# Khai phá tập mục phổ biến và gợi ý giỏ hàng
 
 > Bản khung được lập trước khi chạy E7 để cố định quy tắc chọn champion. Các ô ghi **Chờ số liệu** sẽ được điền từ run/statement thực tế; E6/Hadoop local được để cho đợt sau.
 
-## 4.1 Mục tiêu và thiết kế
+## Mục tiêu và thiết kế
 
 Thực nghiệm so sánh DApriori, DATID và FP-Growth trên dữ liệu Instacart ở ba cấp product, aisle và department. E1 kiểm tra tính đúng đắn; E2–E5 khảo sát ngưỡng support, quy mô dữ liệu, giới hạn top-N và số core. E7 đo chất lượng luật trên holdout. Lưới và định nghĩa chỉ số nằm ở [docs/ds/04](../ds/04_thuc_nghiem_danh_gia.md); mô tả thuật toán nằm ở [docs/ds/02](../ds/02_thuat_toan_spark.md).
 
 Các lần chạy có thể truy nguyên bằng `run_key` trong `instacart.ml.experiment_runs`; thời gian, bộ nhớ và số tập mục được lấy từ bảng này. Mọi kết quả bên dưới sẽ ghi kèm `run_key` hoặc Databricks run ID.
 
-## 4.2 Quy tắc chọn champion — đăng ký trước E7
+## Quy tắc chọn champion đăng ký trước E7
 
 Quy tắc đã được cố định trước khi xem kết quả E7:
 
@@ -17,7 +17,7 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 3. So sánh champion với baseline `run_key = 'popularity'` trên validation. Dù champion không vượt baseline, vẫn đăng ký model và nêu kết luận âm tính rõ ràng.
 4. Chỉ dùng `test` để báo cáo đánh giá cuối của champion và baseline; không dùng test để chọn cấu hình.
 
-## 4.3 Kết quả thực nghiệm
+## Kết quả thực nghiệm
 
 | Thí nghiệm | Chỉ số cần báo cáo | Run keys / bằng chứng | Kết quả |
 |---|---|---|---|
@@ -28,17 +28,17 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 | E5 · song song hóa | thời gian, speedup và efficiency theo core | Chờ số liệu | Chờ số liệu |
 | E7 · holdout | HitRate/Precision/Recall@10 và coverage cho champion/baseline trên val và test | Chờ số liệu | Chờ số liệu |
 
-### 4.3.1 Đối chiếu với bài báo
+### Đối chiếu với bài báo
 
 | Khía cạnh | Fernandez-Basso et al. (2024) | Đồ án Instacart | Diễn giải sau khi có kết quả |
 |---|---|---|---|
-| Dữ liệu | Otto Group, 93 item | Instacart, xấp xỉ 49.688 sản phẩm; thêm cấp aisle và department | Chờ số liệu |
-| Thuật toán | YAFIM, DATID và PFP/FP-Growth | DApriori, DATID và PySpark MLlib FP-Growth | Chờ E1 và E2 |
+| Dữ liệu | Poker (1,025 triệu giao dịch, 78 item), Susy (5 triệu), Higgs (11 triệu), Otto (90.000, 93 item) | Instacart, xấp xỉ 49.688 sản phẩm, thêm cấp aisle và department | Chờ số liệu |
+| Thuật toán | DApriori, DATID và DECLAT tìm đầy đủ tập mục trên RDD, so với YAFIM và PFP | DApriori, DATID và PySpark MLlib FP-Growth | Xem E1 để đối chiếu tính đúng đắn. Chờ E2 để so hiệu năng. |
 | Độ sâu itemset | Tập item nhỏ trong bài báo | Exhaustive ở aisle/department; product giới hạn `k <= 3` | Nêu đây là giới hạn thiết kế để xử lý catalog lớn |
 | Môi trường | Nền tảng và phần cứng theo bài báo | Databricks sandbox, job cluster tối đa 4 vCPU | Không so sánh thời gian tuyệt đối chéo phần cứng/nền tảng |
 | Đếm ứng viên | Cách lọc giao dịch của bài báo | DApriori broadcast `bc_items` để bỏ item không nằm trong ứng viên; vẫn quét giao dịch gốc mỗi bậc | Nêu khác biệt cài đặt, không coi là khác biệt thuật toán |
 
-### 4.3.1 E1 · kiểm đúng đắn trên dữ liệu thật
+### E1 · Kiểm đúng đắn trên dữ liệu thật
 
 | Cấp | MinSupp | Itemset | Luật một vế phải / mọi dạng | `wall_s` | `peak_mem_mb` | `check_passed` | `run_key` |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -46,11 +46,11 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 | Aisle | 0,05 | 155 | 176 / 215 | 132,49 | 320,5 | true | `e8df7b63ea0e66ed2fee08a7b17d4f15fc34bbd5` |
 | Department | 0,1 | 102 | 137 / 160 | 30,31 | 341,1 | true | `1f690b1370e6e2cf4d093c9e53b725008df15937` |
 
-`check_detail` ở cả ba run ghi `itemsets_equal=True; single_consequent_rules_equal=True`. Với cấp product, kiểm tra thêm item support bậc 1 từ 10% tập prior so với `item_index.freq_prior`: 43.688 item có mặt trong mẫu, 17 trùng tuyệt đối với tần suất prior đầy đủ, tỷ lệ trung bình mẫu/prior là 0,1135 và tương quan Pearson là 0,999872 (statement `01f1ebd0-0b0a-150f-849c-f640fd669efb`). Khác biệt về độ lớn là phù hợp vì run E1 dùng 10% giao dịch còn `freq_prior` đếm trên toàn bộ prior; thứ tự tần suất gần như giữ nguyên.
+`check_detail` ở cả ba run ghi `itemsets_equal=True; single_consequent_rules_equal=True`. Để kiểm support bậc 1 ở cấp product, đếm mỗi item một lần cho mỗi giỏ trên toàn bộ 3.214.874 giỏ `prior` v1 rồi nối đầy đủ theo `idx` với `item_index.freq_prior`. Cả 49.677 item khớp tuyệt đối, 0 item lệch và chênh lệch tuyệt đối tối đa bằng 0 (statement `01f1ebed-bbeb-1e78-b1dc-a4549f87ad5f`; số giỏ ở statement `01f1ebed-c3fb-1c02-84d0-e7ba07a9fcad`).
 
 **Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Đây là bằng chứng trên ba lưới/cấp đã chạy, không phải chứng minh tổng quát cho mọi dữ liệu hay ngưỡng. Kết quả ủng hộ việc xem MLlib FP-Growth là exhaustive trong phạm vi E1; cần dùng E2 để đối chiếu hiệu năng trước khi kết luận DATID có còn là lựa chọn duy nhất khi cần đủ luật.
 
-### 4.3.2 DS-1 · một điểm đo trên product
+### DS-1 · Một điểm đo trên product
 
 Điểm đo product 25%, MinSupport 0,002, `k <= 3`, một lần mỗi thuật toán, chạy trong job `567283695640036` (statement truy vấn metric `01f1ebd2-cbf8-1cd3-af85-3e4d789efbd7`). Cả ba dùng 803.462 giao dịch, sinh 1.409 itemset và 579 luật.
 
@@ -68,7 +68,7 @@ Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộn
 
 **E7 và kết luận:** điền metric val/test của champion và popularity, run key được chọn, số luật và kết luận hơn/kém baseline sau khi job `ds_champion` hoàn tất. Kể cả kết quả âm tính sẽ được báo cáo nguyên trạng.
 
-## 4.4 Giới hạn và hướng mở rộng
+## Giới hạn và hướng mở rộng
 
 - Các job chạy tuần tự trong quota sandbox 4 vCPU; số đo phản ánh cấu hình này.
 - E6 (Hadoop MapReduce/Spark on YARN local) đang tạm gác; chưa đưa so sánh E6 vào kết luận hiện tại.
@@ -76,4 +76,4 @@ Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộn
 
 ## Tài liệu tham khảo
 
-Fernandez-Basso et al. (2024), *Frequent Itemset Mining Algorithms for Big Data: A Comparative Study*, DOI: [10.1007/s10586-023-04014-w](https://doi.org/10.1007/s10586-023-04014-w).
+C. Fernandez-Basso, M. D. Ruiz và M. J. Martin-Bautista (2024), *New Spark solutions for distributed frequent itemset and association rule mining algorithms*. Cluster Computing 27, 1217–1234. [DOI 10.1007/s10586-023-04014-w](https://doi.org/10.1007/s10586-023-04014-w).
