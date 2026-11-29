@@ -585,3 +585,17 @@ cùng khóa bằng MERGE.
 
 [Cách chạy và truy vấn trung vị](../de/05_gold_serving.md#51-job-benchmark-định-dạng-ad-de-26) ·
 [Kết quả nghiệm thu dev](../tasks/02_de_batch.md#kết-quả-ad-de-26).
+
+## 12. Sự kiện push KPI `ops.stream_pbi_events` (AD-ST-10)
+
+Pipeline `instacart_stream` tạo bảng append-only khi bật `enable_power_bi_push`.
+Mỗi dòng là một sự kiện đã loại trùng làm nguồn tính tổng tích lũy cho
+Instacart Live.
+
+| Cột | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `minute` | TIMESTAMP | Đầu phút UTC của `_enqueued_ts`, thời điểm Event Hubs nhận sự kiện. |
+| `item_count` | INT | Số món trong sự kiện. |
+
+Sink đọc các commit mới của bảng để xác định phút cần tính lại. Xem
+[hướng dẫn chạy AD-ST-10](../de/04_streaming.md#45-đẩy-số-lên-tile-power-bi-push-semantic-model).
