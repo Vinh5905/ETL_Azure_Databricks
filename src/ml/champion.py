@@ -32,7 +32,7 @@ from ml.serving.basket_rules import BasketRules  # noqa: E402
 LOGGER = logging.getLogger(__name__)
 MODEL = "instacart.ml.basket_rules"
 CHAMPION_TABLE = "instacart.ml.champion"
-ML_PKG_ROOT = str(Path(ml.__path__[0]).parent)
+ML_PACKAGE_DIR = Path(ml.__path__[0])
 PINNED_PACKAGES = ("mlflow", "pandas", "numpy", "pyarrow")
 
 
@@ -167,11 +167,16 @@ def _register_model(
             input_example=example,
             artifacts={"rules": rules_path, "items": items_path},
             pip_requirements=package_pins,
-            code_paths=[ML_PKG_ROOT],
+            code_paths=[str(ML_PACKAGE_DIR)],
             registered_model_name=MODEL,
         )
         model_version = str(info.registered_model_version)
         MlflowClient(registry_uri="databricks-uc").set_registered_model_alias(MODEL, "champion", model_version)
+        loaded_model = mlflow.pyfunc.load_model(f"models:/{MODEL}@champion")
+        predictions = loaded_model.predict(example, params={"k": 10})
+        if predictions["product_id"].nunique() != 10 or len(predictions) != 10:
+            raise ValueError("Model @champion không trả đúng 10 sản phẩm khác nhau cho giỏ mẫu")
+        LOGGER.info("Model @champion dự đoán được 10 sản phẩm khác nhau cho giỏ mẫu")
     return model_version
 
 

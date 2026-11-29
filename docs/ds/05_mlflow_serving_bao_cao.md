@@ -66,7 +66,7 @@ from mlflow.models import infer_signature
 from ml.serving.basket_rules import BasketRules
 
 MODEL = "instacart.ml.basket_rules"
-ML_PKG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # src → giữ nguyên package ml
+ML_PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))             # src/ml
 PINNED_PACKAGES = ("mlflow", "pandas", "numpy", "pyarrow")
 
 
@@ -84,7 +84,7 @@ def register(rules_path: str, items_path: str, run_key: str, min_conf: float) ->
         info = mlflow.pyfunc.log_model(
             artifact_path="model", python_model=BasketRules(), signature=signature, input_example=example,
             artifacts={"rules": rules_path, "items": items_path}, pip_requirements=package_pins,
-            code_paths=[ML_PKG_ROOT],                                  # endpoint import được ml.serving.*
+            code_paths=[ML_PACKAGE_DIR],                               # code/ml giữ nguyên package ml
             registered_model_name=MODEL)
     version = int(info.registered_model_version)
     MlflowClient().set_registered_model_alias(MODEL, "champion", version)
