@@ -10,7 +10,7 @@ from pyspark.sql import SparkSession
 
 LOGGER = logging.getLogger(__name__)
 HOLDOUT_METRICS = "instacart.ml.holdout_metrics"
-EVAL_SQL = Path(__file__).with_name("sql") / "eval_holdout.sql"
+EVAL_SQL = Path("src/ml/sql/eval_holdout.sql")
 
 
 def expand_e7_confidences(rows) -> list[tuple[str, float]]:
@@ -102,8 +102,10 @@ def main() -> None:
     parser.add_argument("--run-key")
     parser.add_argument("--min-confidence", type=float)
     parser.add_argument("--part", choices=("val", "test"), default="val")
+    parser.add_argument("--sql", type=Path, default=EVAL_SQL)
     args = parser.parse_args()
     spark = SparkSession.builder.getOrCreate()
+    sql_text = args.sql.read_text(encoding="utf-8")
     if args.all_e7:
         runs = (
             spark.table("instacart.ml.experiment_runs")
@@ -112,13 +114,13 @@ def main() -> None:
             .collect()
         )
         for run_key, min_confidence in expand_e7_confidences(runs):
-            evaluate_run(spark, run_key, min_confidence, "val")
-        evaluate_run(spark, "popularity", 0.0, "val")
-        evaluate_run(spark, "popularity", 0.0, "test")
+            evaluate_run(spark, run_key, min_confidence, "val", sql_text=sql_text)
+        evaluate_run(spark, "popularity", 0.0, "val", sql_text=sql_text)
+        evaluate_run(spark, "popularity", 0.0, "test", sql_text=sql_text)
     else:
         if not args.run_key or args.min_confidence is None:
             parser.error("--run-key và --min-confidence là bắt buộc nếu không dùng --all-e7")
-        evaluate_run(spark, args.run_key, args.min_confidence, args.part)
+        evaluate_run(spark, args.run_key, args.min_confidence, args.part, sql_text=sql_text)
 
 
 if __name__ == "__main__":

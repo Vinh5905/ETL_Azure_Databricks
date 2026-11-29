@@ -32,6 +32,8 @@ resources:
             parameters:
               - --experiments
               - "{{job.parameters.experiments}}"
+              - --grid
+              - ${workspace.file_path}/src/ml/experiments.yml
               - --data-version
               - "{{job.parameters.data_version}}"
 
@@ -50,6 +52,8 @@ resources:
                 python_file: ../../src/ml/run_experiment.py
                 source: WORKSPACE
                 parameters:
+                  - --source-root
+                  - ${workspace.file_path}/src
                   - --run-key
                   - "{{input}}"
 
@@ -69,6 +73,8 @@ resources:
                 python_file: ../../src/ml/run_experiment.py
                 source: WORKSPACE
                 parameters:
+                  - --source-root
+                  - ${workspace.file_path}/src
                   - --run-key
                   - "{{input}}"
 
@@ -88,6 +94,8 @@ resources:
                 python_file: ../../src/ml/run_experiment.py
                 source: WORKSPACE
                 parameters:
+                  - --source-root
+                  - ${workspace.file_path}/src
                   - --run-key
                   - "{{input}}"
 
@@ -196,6 +204,8 @@ resources:
             source: WORKSPACE
             parameters:
               - --all-e7
+              - --sql
+              - ${workspace.file_path}/src/ml/sql/eval_holdout.sql
 
         - task_key: champion
           depends_on:
@@ -207,6 +217,9 @@ resources:
           spark_python_task:
             python_file: ../../src/ml/champion.py
             source: WORKSPACE
+            parameters:
+              - --source-root
+              - ${workspace.file_path}/src
 
         - task_key: publish_gold
           depends_on:

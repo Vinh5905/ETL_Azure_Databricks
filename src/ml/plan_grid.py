@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-DEFAULT_GRID = Path(__file__).with_name("experiments.yml")
+DEFAULT_GRID = Path("src/ml/experiments.yml")
 RUN_KEY_FIELDS = (
     "experiment",
     "platform",

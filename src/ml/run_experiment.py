@@ -5,11 +5,20 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
+import sys
 import time
 from datetime import UTC, datetime
 from typing import Any
 
 from pyspark.sql import DataFrame, SparkSession
+
+source_roots = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+if "--source-root" in sys.argv and sys.argv.index("--source-root") + 1 < len(sys.argv):
+    source_roots.append(sys.argv[sys.argv.index("--source-root") + 1])
+for source_root in reversed(source_roots):
+    if source_root and source_root not in sys.path:
+        sys.path.insert(0, source_root)
 
 from ml.data import load_transactions, to_rdd
 from ml.fim.dapriori import dapriori
@@ -318,6 +327,7 @@ def run_config(spark: SparkSession, cfg: dict[str, Any], *, log_mlflow: bool = T
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-root")
     parser.add_argument("--run-key", required=True, help="12 ký tự đầu hoặc run_key đầy đủ")
     args = parser.parse_args()
     spark = SparkSession.builder.getOrCreate()
