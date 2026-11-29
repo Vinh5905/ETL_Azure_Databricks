@@ -45,9 +45,12 @@ Pipeline dev `eb1105a1-2bd5-422e-ac4d-a0007629af43` dùng các bảng
 - Update thường `715d3a99-a1ac-468a-b39a-f867a090c10f` dừng lúc cấp compute
   vì `AZURE_QUOTA_EXCEEDED_EXCEPTION`. Sub D đang dùng đủ quota DDSv4 East Asia
   4/4 vCPU. Crawler đã kết thúc lúc 20:14 (13:14 UTC), nhưng đến cuối lượt
-  kiểm tra lúc 20:28 (13:28 UTC), Azure vẫn báo quota 4/4 vCPU. Có thể chạy
-  lại update trên lô đã gửi khi Azure có đủ 4 vCPU trống.
+  kiểm tra lúc 20:28 (13:28 UTC), Azure vẫn báo quota 4/4 vCPU.
 
-Để namespace mới hoạt động qua lượt chạy theo lịch, theo yêu cầu của buổi
-nghiệm thu ngày 28/11. Kết quả workflow và việc xóa tài nguyên cần được kiểm
-sau khi cron chạy. [AD-OPS-24 #26](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/26#issuecomment-7238077600)
+Namespace được giữ qua đêm để nghiệm thu lịch tự tắt. Ngày 29/11, lượt
+[`stream-toggle` theo lịch](https://github.com/Vinh5905/ETL_Azure_Databricks/actions/runs/46198033899)
+đã xóa namespace và ba secret Event Hubs. P1 xác nhận mục cuối của
+[AD-OPS-24 #26](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/26#issuecomment-7249783106)
+đã đạt và đóng issue. Lô replay ngày 28/11 cần được gửi lại vào namespace mới
+với generation và run ID mới. Kiểm tra dry-run từ cùng hai CSV cho đúng 50
+mã đơn và đúng thứ tự của lượt trước.
