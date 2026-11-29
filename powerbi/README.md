@@ -30,7 +30,7 @@ cặp sản phẩm và bảng doanh số đều là dữ liệu giả lập.
 - Giữ **Auto date/time** tắt ở cấp dự án. Dùng `dim_date[date]` khi cấu hình
   bảng ngày sau khi nạp mô hình Gold.
 - Trong Power BI Service, xác nhận P3 có Pro hoặc trial còn hạn đến buổi demo.
-  Ghi hạn trial nếu có. Xác nhận P1, P2 và P4 mở báo cáo thử bằng Desktop hoặc
-  nhận bản PDF. [Quy định giấy phép và chia sẻ](../docs/devops/06_de_den_dashboard.md#51-giấy-phép-và-phân-phối).
+  Ghi hạn trial nếu có. P1 xác nhận mở được báo cáo thử bằng Desktop hoặc
+  bản PDF (P2, P4 xem cùng cách, không cần xác nhận). [Quy định giấy phép và chia sẻ](../docs/devops/06_de_den_dashboard.md#51-giấy-phép-và-phân-phối).
 - Trước khi commit, rà soát tệp dự án để loại trừ thông tin đăng nhập và kiểm tra
   `localSettings.json`, `cache.abf` nằm ngoài các tệp Git theo dõi.
