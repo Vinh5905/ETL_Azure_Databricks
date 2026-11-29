@@ -21,73 +21,73 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "product_pair_counts"
+                      "Entity": "pair_partner"
                     }
                   },
-                  "Property": "p2"
+                  "Property": "partner_name"
                 }
               },
-              "queryRef": "product_pair_counts.p2",
-              "nativeQueryRef": "p2",
-              "displayName": "Mã sản phẩm đi kèm"
+              "queryRef": "pair_partner.partner_name",
+              "nativeQueryRef": "partner_name",
+              "displayName": "Sản phẩm mua kèm"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "product_pair_counts"
+                      "Entity": "pair_partner"
                     }
                   },
                   "Property": "pair_count"
                 }
               },
-              "queryRef": "product_pair_counts.pair_count",
+              "queryRef": "pair_partner.pair_count",
               "nativeQueryRef": "pair_count",
-              "displayName": "Số lần cùng xuất hiện"
+              "displayName": "Số giỏ mua cùng"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "product_pair_counts"
+                      "Entity": "pair_partner"
                     }
                   },
                   "Property": "support"
                 }
               },
-              "queryRef": "product_pair_counts.support",
+              "queryRef": "pair_partner.support",
               "nativeQueryRef": "support",
-              "displayName": "Support"
+              "displayName": "Độ hỗ trợ"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "product_pair_counts"
+                      "Entity": "pair_partner"
                     }
                   },
-                  "Property": "confidence_p1_to_p2"
+                  "Property": "confidence"
                 }
               },
-              "queryRef": "product_pair_counts.confidence_p1_to_p2",
-              "nativeQueryRef": "confidence_p1_to_p2",
-              "displayName": "Confidence"
+              "queryRef": "pair_partner.confidence",
+              "nativeQueryRef": "confidence",
+              "displayName": "Độ tin cậy"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "product_pair_counts"
+                      "Entity": "pair_partner"
                     }
                   },
                   "Property": "lift"
                 }
               },
-              "queryRef": "product_pair_counts.lift",
+              "queryRef": "pair_partner.lift",
               "nativeQueryRef": "lift",
               "displayName": "Lift"
             }
@@ -101,7 +101,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "product_pair_counts"
+                    "Entity": "pair_partner"
                   }
                 },
                 "Property": "lift"
@@ -126,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'10 cặp thường mua cùng theo lift'"
+                  "Value": "'10 sản phẩm thường mua cùng theo lift'"
                 }
               }
             },
@@ -192,10 +192,10 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "product_pair_counts"
+                "Entity": "pair_partner"
               }
             },
-            "Property": "p2"
+            "Property": "partner_id"
           }
         },
         "type": "TopN",
@@ -212,7 +212,7 @@
                     "From": [
                       {
                         "Name": "p",
-                        "Entity": "product_pair_counts",
+                        "Entity": "pair_partner",
                         "Type": 0
                       }
                     ],
@@ -224,7 +224,7 @@
                               "Source": "p"
                             }
                           },
-                          "Property": "p2"
+                          "Property": "partner_id"
                         },
                         "Name": "field"
                       }
@@ -257,7 +257,7 @@
             },
             {
               "Name": "p",
-              "Entity": "product_pair_counts",
+              "Entity": "pair_partner",
               "Type": 0
             }
           ],
@@ -273,7 +273,7 @@
                             "Source": "p"
                           }
                         },
-                        "Property": "p2"
+                        "Property": "partner_id"
                       }
                     }
                   ],

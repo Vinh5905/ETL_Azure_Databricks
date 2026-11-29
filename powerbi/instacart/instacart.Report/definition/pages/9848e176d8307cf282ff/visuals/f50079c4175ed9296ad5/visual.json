@@ -24,25 +24,25 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Dept Orders (có mặt ngành)"
+                  "Property": "Dept Orders Display"
                 }
               },
-              "queryRef": "_Measures.Dept Orders (có mặt ngành)",
-              "nativeQueryRef": "Dept Orders (có mặt ngành)",
-              "displayName": "Đơn hàng (có mặt ngành)"
+              "queryRef": "_Measures.Dept Orders Display",
+              "nativeQueryRef": "Dept Orders Display",
+              "displayName": "Đơn hàng"
             }
           ]
         }
       }
     },
     "objects": {
-      "categoryLabels": [
+      "labels": [
         {
           "properties": {
-            "show": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "18D"
                 }
               }
             }
@@ -64,7 +64,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Đơn hàng (có mặt ngành)'"
+                  "Value": "'Đơn hàng có mặt trong nhóm'"
                 }
               }
             },

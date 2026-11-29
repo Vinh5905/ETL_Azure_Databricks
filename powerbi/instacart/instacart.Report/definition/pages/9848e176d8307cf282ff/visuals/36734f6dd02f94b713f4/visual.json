@@ -20,7 +20,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Chọn ngành hoặc aisle để xem doanh thu, khuyến mãi và sản phẩm",
+                    "value": "Chọn một nhóm sản phẩm để xem số đơn. Chọn một sản phẩm để mở trang chi tiết.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",
