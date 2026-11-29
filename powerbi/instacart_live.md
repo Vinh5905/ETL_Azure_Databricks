@@ -19,16 +19,33 @@ streaming semantic model](https://learn.microsoft.com/power-bi/connect-data/serv
 
 ## Dashboard và tile
 
-Đã tạo dashboard **Instacart Live** trong cùng workspace. Trong **Edit →
-Add a tile → Custom Streaming Data**, chọn `instacart_rt` cho hai tile:
+Dashboard **Instacart Live** nằm trong workspace `instacart-bi`.
 
-- **Orders – latest minute** dùng Card, trường `orders`.
-- **Orders by minute – last 15 minutes** dùng Line chart, trục `minute` và
-  giá trị `orders`, phạm vi 15 phút.
+- **Orders – latest minute** dùng Card từ **Custom Streaming Data**,
+  chọn `instacart_rt` và trường `orders`. Sink ST-10 gửi phút mới nhất sau cùng.
+- **Orders by minute – last 15 minutes** dùng Line chart từ report
+  kết nối semantic model `instacart_rt` có dữ liệu lịch sử. Trong Line chart,
+  chọn `RealTimeData[minute]` cho trục X dưới dạng trường UTC gốc, bỏ Date Hierarchy.
+  Chọn `RealTimeData[orders]` ở trục Y và đặt cách tổng hợp **Maximum**.
+  Tương đương DAX `MAX ( RealTimeData[orders] )` theo từng phút.
+  Đặt bộ lọc **Relative time → in the last → 15 minutes** ngay trên visual.
+  Dùng **Pin visual** để ghim Line vào Instacart Live. Kiểm điểm hiển thị
+  trước khi thay thế Line thử cũ.
+- Ghim visual Trang 1 sau khi [AD-BI-04](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/77)
+  bàn giao báo cáo. Chọn **Pin visual** từ báo cáo đã publish.
 
-Cả hai tile đã xuất hiện trên dashboard. Visual Trang 1 cần ghim thêm sau
-khi [AD-BI-04](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/77)
-bàn giao. Chọn **Pin visual** từ báo cáo đã publish và ghim vào dashboard này.
+Sink có thể gửi nhiều tổng tích lũy cho cùng một phút hoặc gửi lại một
+micro-batch. Với hai dòng cùng phút có 3 và 5 đơn, điểm trên Line là 5.
+[Hướng dẫn ghim visual từ push semantic model](https://learn.microsoft.com/power-bi/service-real-time-streaming#push-semantic-model)
+
+### Dọn dòng thử trước demo
+
+Đối chiếu lịch sử `RealTimeData` với bốn dòng thử ngày 28/11 trong bảng bên
+dưới. API [DeleteRowsInGroup](https://learn.microsoft.com/en-us/rest/api/power-bi/push-datasets/datasets-delete-rows-in-group)
+xóa toàn bộ hàng của bảng. Chỉ dùng thao tác này khi đã xác nhận bảng đúng là
+bảng thử và chỉ chứa đúng bốn dòng đó. Dừng lượt gửi thử trước khi đối chiếu
+và xác nhận bảng rỗng sau khi xóa. Nếu bảng đã có dòng mới hoặc chưa xác minh
+được lịch sử, dùng bộ lọc 15 phút trên Line để loại dữ liệu cũ khỏi demo.
 
 ## Kiểm tra POST và bàn giao cho ST10
 
@@ -41,8 +58,9 @@ Từ gốc repo, chạy bằng PowerShell 7 để xem payload mẫu:
 Khi nghiệm thu, thêm `-Send` và dán Push URL của đúng `instacart_rt` vào prompt
 ẩn. Kết quả cần có mã HTTP thành công và Card hiển thị `2`. Ghi giờ UTC, mã HTTP
 và giá trị tile. Nếu cần kiểm tra Line chart bằng hai điểm khác phút, chọn hai
-phút gần thời điểm đo và dùng `-Minute` cùng số đơn phân biệt. Hai tile cần
-khớp dữ liệu gửi. Chụp vùng tile và tránh màn hình thông tin tích hợp.
+phút gần thời điểm đo và dùng `-Minute` cùng số đơn phân biệt. Gửi thêm hai
+mức tích lũy khác nhau cho cùng phút và kiểm Line lấy mức lớn nhất. Kiểm Card
+hiển thị đúng phút mới nhất sau khi gửi lại. Chụp vùng tile và tránh màn hình thông tin tích hợp.
 
 P1 đã lưu Push URL vào Key Vault core dưới tên `pbi-push-url` ngày 29/11/2026.
 P3 không cần quyền ghi Key Vault, chỉ cần biết **tên secret**. Push URL là thông
