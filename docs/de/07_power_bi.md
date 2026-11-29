@@ -41,6 +41,7 @@ Lưu bằng *File → Save as → Power BI Project (.pbip)* vào `powerbi/`. Th�
 | `kpi_by_dow_hour` | Import | Fact | Không nối `dim_date` (không có ngày) |
 | `department_sales` | Import | Fact | Có RLS qua `dim_department` |
 | `product_pair_counts` | Import | Fact | |
+| `pair_partner` | Import | Fact | Hai hướng từ mỗi cặp Gold. Ghi tên sản phẩm đi kèm và tính độ tin cậy cho từng hướng. |
 | `bi_user_access` | Import | Bảng tra RLS | Ẩn khỏi report view, không tạo quan hệ |
 | `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Dùng Import với CSV mẫu trong BI-03, chuyển sang DirectQuery cho nguồn thật ở BI-07 |
 | `ops.streaming_latency` | **DirectQuery** | Vận hành | Trang 5 |
@@ -60,6 +61,7 @@ dim_aisle[aisle_id]             1 ─→ * department_sales[aisle_id]
 dim_aisle[aisle_id]             1 ─→ * product_360[aisle_id]
 product_360[product_id]         1 ─→ * product_pair_counts[p1]      (active)
 product_360[product_id]         1 ─→ * product_pair_counts[p2]      (inactive, dùng USERELATIONSHIP)
+product_360[product_id]         1 ─→ * pair_partner[product_id]
 product_360[product_id]         1 ─→ * recommendations[product_id]                       (G5)
 product_360[product_id]         1 ─→ * association_rules[consequent_product_id]          (G5, drill-through)
 ```
@@ -111,8 +113,8 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 
 | Trang | Visual chính | Bộ lọc / tương tác |
 |---|---|---|
-| **1 · Tổng quan** | 5 thẻ KPI (Orders, Items, Revenue (sim), Avg Basket, Reorder Rate); đường Revenue theo `dim_date[year_month]`; cột Orders theo `source` | Slicer khoảng ngày (`dim_date`); nút sang trang 3, 4 |
-| **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`product_pair_counts` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
+| **1 · Tổng quan** | 5 thẻ KPI (Orders, Items, Revenue (sim), Avg Basket, Reorder Rate); đường Revenue theo `dim_date[year_month]`; cột Orders theo `source` và bảng sản phẩm mua nhiều | Slicer khoảng ngày (`dim_date`); nút sang trang 3, 4 và drill-through từ bảng sản phẩm |
+| **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`pair_partner` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
 | **3 · Bộ lọc 1: thời gian mua** | Ma trận nhiệt `order_dow` × `order_hour_of_day` (`kpi_by_dow_hour`); đường Orders theo ngày | Slicer ngày; bookmark "Theo giờ" / "Theo ngày" |
 | **4 · Bộ lọc 2: danh mục** | Treemap Dept Revenue theo department → aisle; bảng top sản phẩm (`product_360`); cột Promo Item Share | Slicer department / aisle; chuột phải → *Drill through* sang trang 2 |
 | 5 · Vận hành & real-time | Thẻ `Orders last 5 min`; đường `stream_kpi_1m`; p50/p95 độ trễ theo `eh_region`; bảng `dq_results` (nhãn pipeline ưu tiên `pipeline_name`), `reconciliation` | Auto page refresh (mục 6) |
