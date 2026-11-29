@@ -12,6 +12,12 @@ table dim_aisle
 		sourceColumn: aisle
 		summarizeBy: none
 
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+		isHidden
+
 	partition dim_aisle = m
 		mode: import
-		source = Table.Distinct(Table.SelectColumns(product_360, {"aisle_id", "aisle"}))
+		source = Table.Distinct(Table.SelectColumns(product_360, {"aisle_id", "aisle", "department_id"}))
