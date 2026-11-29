@@ -303,7 +303,7 @@ Chỉ P3 có Pro nên RLS kiểm bằng Test as role trên Service; người kh�
 2. Data source credentials OAuth2, scheduled refresh 04:00
 3. Gán email người A, B (từ bi_access_seed) vào role ở Semantic model → Security, kiểm bằng Test as role (không cần họ có Pro)
 4. Tạo App Instacart Analytics, audience Quản lý ngành hàng (trang 1–4) và Ban điều hành (thêm trang 5) để làm bằng chứng cấu hình; xuất PDF report cho P1, P2, P4 và giảng viên
-5. Không dùng Publish to web; gửi workspaceId/datasetId cho P2 (refresh_bi)
+5. Không dùng Publish to web. Lịch 04:00 là cách làm mới chính; task refresh_bi mặc định tắt, chỉ bật khi P1 đã đặt các key `power-bi-*` trong Key Vault scope `kv` ([de/07 §7](../de/07_power_bi.md#7-làm-mới-dữ-liệu-sau-mỗi-lần-pipeline-chạy))
 
 **Đầu ra**
 
