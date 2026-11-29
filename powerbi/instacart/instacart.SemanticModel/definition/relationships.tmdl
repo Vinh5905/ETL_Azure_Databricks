@@ -23,19 +23,6 @@ relationship 7e3fa159-c736-58ca-a2fe-1be3be01cd74
 	toColumn: product_360.product_id
 	isActive: false
 
-relationship 43b4066d-3496-5f59-9b36-b884c27acb5e
-	fromColumn: fact_order_lines.order_date
-	toColumn: dim_date.date
-
-relationship 3663cc9b-30f8-5203-98ca-47c59a2d56ea
-	fromColumn: fact_order_lines.department_id
-	toColumn: dim_department.department_id
-
-relationship 2167829b-8db8-5d75-a341-eae071a89797
-	fromColumn: fact_order_lines.product_id
-	toColumn: product_360.product_id
-	isActive: false
-
 relationship 1c9d0ae3-5ff6-5af0-b766-ac6070358a3b
 	fromColumn: department_sales.aisle_id
 	toColumn: dim_aisle.aisle_id

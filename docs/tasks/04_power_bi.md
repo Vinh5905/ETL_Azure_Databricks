@@ -120,9 +120,11 @@ Semantic model dùng chung cho mọi trang: chế độ Import/DirectQuery từn
 
 **Xong khi**
 
-- [ ] Tổng Orders = SELECT sum(orders) FROM gold.kpi_daily
-- [ ] Pair Count as P2 trả số khác rỗng khi lọc theo p2
-- [ ] Không có quan hệ hai chiều
+- [x] Tổng Orders = SELECT sum(orders) FROM gold.kpi_daily
+- [x] Pair Count as P2 trả số khác rỗng khi lọc theo p2
+- [x] Không có quan hệ hai chiều
+
+Power BI Desktop đã đối chiếu Gold trong [PR #226](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/226). Tổng đơn là 3.346.083 và Banana ở vai trò p2 trả 2.382.500.
 
 ### AD-BI-04
 
