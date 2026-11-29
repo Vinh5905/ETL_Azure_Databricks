@@ -54,3 +54,13 @@ Namespace được giữ qua đêm để nghiệm thu lịch tự tắt. Ngày 2
 đã đạt và đóng issue. Lô replay ngày 28/11 cần được gửi lại vào namespace mới
 với generation và run ID mới. Kiểm tra dry-run từ cùng hai CSV cho đúng 50
 mã đơn và đúng thứ tự của lượt trước.
+
+## Xác minh lại mốc trước ngày 29/11
+
+Lúc 11:35:22 (04:35:22 UTC), truy vấn trên cùng hai bảng của pipeline dev
+trả **50 bản tin Bronze** với checksum `-92589178091316604324` và
+**50 đơn Silver duy nhất**. Các số khớp mốc ngày 28/11. Tham số dùng để tiếp
+tục là `new_generation=g20261129_st08c` và
+`replay_run_id=st08-subd-20261129-replay`. Tại mốc trước, các bộ đếm
+của generation và lượt replay này đều bằng 0, offset nhỏ nhất là `NULL`.
+Azure báo dùng 0/4 vCPU DDSv4 và 0/6 vCPU khu vực East Asia trên Sub D.
