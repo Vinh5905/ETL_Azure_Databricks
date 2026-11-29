@@ -1,8 +1,10 @@
 # AD-DS-11 · EDA dữ liệu v1
 
-Chạy truy vấn chỉ đọc trên snapshot `v1` bằng notebook serverless ngày 2026-11-27. Dữ liệu dev từ AD-DE-21 (#57); schema được truyền qua widget `source_schema`.
+Chạy EDA chỉ đọc trên snapshot chính thức `instacart.ds_data` (`data_version = 'v1'`) ngày 2026-11-29, từ workspace sandbox bằng warehouse `wh-ds-sandbox`. Notebook `notebooks/ds/01_eda.py` mặc định đọc đúng schema này; các truy vấn 3.1–3.4 được chạy trực tiếp để lưu kết quả và statement ID vào bằng chứng.
 
-Notebook run: `215684073076546` (hoàn tất thành công trên serverless).
+Statement ID: kích thước giỏ `01f1ebb3-afaf-17a2-bc0f-94914c66bbb9`; lưới n(L1)/n(C2) `01f1ebb3-b893-1328-af92-43e8dc261024`; holdout `01f1ebb3-bec1-1ac6-94c7-2ac4e00b32c1`; tần suất item để vẽ biểu đồ `01f1ebb3-de59-19ee-b568-aeaca458d7ff`.
+
+Kiểm quyền vai DS: đọc bảng transactions và đọc volume thành công; `INSERT ... LIMIT 0` bị từ chối `PERMISSION_DENIED` (thiếu `MODIFY`). Kết quả cùng statement ID đã đăng ở #31, #32 và #57.
 
 ## Kích thước và độ dài giao dịch
 
@@ -48,7 +50,7 @@ Notebook run: `215684073076546` (hoàn tất thành công trên serverless).
 
 ## Ngưỡng product được chọn
 
-Chọn MinSupport **0.001**: đây là ngưỡng nhỏ nhất trong lưới có n(L1) ≤ 2.000. Kết quả n(L1) = 1,772, n(C2) = 1,569,106, ước lượng broadcast = 191.5 MiB. Ngưỡng 0.0005 vượt mục tiêu với n(L1) = 3,402.
+Chọn MinSupport **0.001**: đây là ngưỡng nhỏ nhất trong lưới có n(L1) ≤ 2.000. Kết quả n(L1) = 1,772, n(C2) = 1,569,106, ước lượng broadcast = 191.5 MiB. Ngưỡng 0.0005 vượt mục tiêu với n(L1) = 3,402. Không có mức product đang dùng trong `experiments.yml` vượt 3.000 item phổ biến; các cấu hình aisle và department giữ nguyên theo lưới đã định nghĩa.
 
 ## Holdout
 
@@ -59,4 +61,4 @@ Chọn MinSupport **0.001**: đây là ngưỡng nhỏ nhất trong lưới có 
 
 ## Phân phối tần suất item
 
-![Phân phối tần suất item theo grain, trục hạng và số giao dịch đều ở thang log](ad-ds-11-eda-v1-loglog.png)
+![Phân phối tần suất item theo grain từ item_index v1 prod, trục hạng và số giao dịch đều ở thang log](ad-ds-11-eda-v1-loglog.png)
