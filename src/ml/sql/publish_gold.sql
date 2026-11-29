@@ -63,6 +63,7 @@ WITH metrics AS (
          count_if(status = 'ok') AS n_ok,
          count_if(status = 'timeout') AS n_timeout
   FROM instacart.ml.experiment_runs
+  WHERE experiment <> 'SMOKE'
   GROUP BY experiment, platform, algo, grain, scale_pct, top_n, min_support, cores, sweep
 )
 SELECT m.*, baseline.wall_s / m.wall_s AS speedup,

@@ -33,8 +33,11 @@ def _execute_eval_sql(
     *,
     sql_text: str | None = None,
 ):
-    query = sql_text if sql_text is not None else EVAL_SQL.read_text(encoding="utf-8")
-    return spark.sql(query, args={"run_key": run_key, "min_conf": float(min_confidence), "part": eval_part}).first()
+    if sql_text is None:
+        # Khi champion import module này, đường dẫn tính từ package đã đồng bộ.
+        sql_path = Path(__file__).with_name("sql") / EVAL_SQL.name
+        sql_text = sql_path.read_text(encoding="utf-8")
+    return spark.sql(sql_text, args={"run_key": run_key, "min_conf": float(min_confidence), "part": eval_part}).first()
 
 
 def evaluate_run(
