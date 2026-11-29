@@ -134,6 +134,7 @@ ADF `RunId` thay đổi mỗi lần rerun, nên không dùng làm tên thư mụ
 | `ops.dq_results` | Task `collect_dq` đọc event log | Số dòng đạt / bị loại theo expectation |
 | `ops.reconciliation` | Task `reconcile` | Số dòng nguồn ↔ bronze ↔ silver theo bảng, đạt/không |
 | `ops.streaming_latency` | Pipeline `instacart_stream` | Độ trễ từng chặng của sự kiện |
+| `ops.stream_pbi_events` | Pipeline `instacart_stream` khi bật `enable_power_bi_push` | Bảng append-only. Lưu đầu phút UTC từ `_enqueued_ts` và số món của từng sự kiện đã loại trùng |
 | `ops.benchmark_results` | Notebook benchmark | Thời gian đọc/ghi CSV, Parquet, Delta |
 
 Watermark CDC **không** nằm trong `ops`, mà nằm cạnh nguồn trong Azure SQL (`etl.cdc_watermark`). Lý do: ADF cập nhật nó bằng Stored Procedure trong cùng phiên với lúc đọc LSN.

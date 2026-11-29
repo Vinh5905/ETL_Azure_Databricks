@@ -1,6 +1,7 @@
 """Chạy eval_holdout.sql trên bảng đồ chơi, đối chiếu với số tính tay (AD-DS-18)."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -8,6 +9,18 @@ from ml.evaluate_holdout import _execute_eval_sql, evaluate_run, expand_e7_confi
 
 ROOT = Path(__file__).parents[2]
 N_ITEMS = 14  # idx 0..13 ở grain product, data_version v1
+
+
+def test_execute_eval_sql_loads_packaged_query_outside_repo(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    spark = Mock()
+
+    _execute_eval_sql(spark, "rule-run", 0.1, "test")
+
+    spark.sql.assert_called_once_with(
+        (ROOT / "src/ml/sql/eval_holdout.sql").read_text(encoding="utf-8"),
+        args={"run_key": "rule-run", "min_conf": 0.1, "part": "test"},
+    )
 
 
 @pytest.fixture(scope="module")

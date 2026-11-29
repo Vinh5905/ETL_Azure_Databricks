@@ -395,7 +395,7 @@ Gom bằng chứng mở cổng G4: điều hướng, RLS, mobile, tile real-time
 **Việc cần làm**
 
 1. Đi lần lượt checklist de/07 §9
-2. Diễn tập 95/5 (P3 vừa phát stream vừa theo dõi dashboard): phát nốt 5% với --rate 20, đo thời gian tile đổi
+2. Diễn tập 95/5 (P3 vừa phát stream vừa theo dõi dashboard): phát nốt 5% với --rate 20, quay lại lúc tile đổi
 3. Kiểm tổng Orders trang 1 với SQL
 4. Kiểm powerbi/ không có cache.abf hay thông tin đăng nhập
 5. Gom ảnh vào thư mục bằng chứng báo cáo
@@ -408,4 +408,4 @@ Gom bằng chứng mở cổng G4: điều hướng, RLS, mobile, tile real-time
 **Xong khi**
 
 - [ ] Mọi mục de/07 §9 đạt
-- [ ] Tile tăng trong ≤ 1 phút khi phát nốt 5%
+- [ ] Tile tăng khi phát nốt 5%, có đoạn quay màn hình

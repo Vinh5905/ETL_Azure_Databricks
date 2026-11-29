@@ -35,15 +35,17 @@ Lưu bằng *File → Save as → Power BI Project (.pbip)* vào `powerbi/`. Th�
 |---|---|---|---|
 | `dim_date` | Import | Dim | *Mark as date table* theo cột `date` |
 | `dim_department` | Import | Dim, **nơi đặt RLS** | 21 dòng |
-| `dim_aisle` | Import | Dim | Lấy danh sách aisle duy nhất từ `product_360` |
+| `dim_aisle` | Import | Dim, có RLS | Lấy aisle và ngành tương ứng từ `product_360` |
 | `product_360` | Import | Dim sản phẩm + chỉ số | Cột `image_url` đặt *Data category = Image URL* |
 | `kpi_daily` | Import | Fact | |
 | `kpi_by_dow_hour` | Import | Fact | Không nối `dim_date` (không có ngày) |
 | `department_sales` | Import | Fact | Có RLS qua `dim_department` |
 | `product_pair_counts` | Import | Fact | |
+| `pair_partner` | Import | Fact | Hai hướng từ mỗi cặp Gold. Ghi tên sản phẩm đi kèm và tính độ tin cậy cho từng hướng. |
 | `bi_user_access` | Import | Bảng tra RLS | Ẩn khỏi report view, không tạo quan hệ |
-| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Dùng Import với CSV mẫu trong BI-03, chuyển sang DirectQuery cho nguồn thật ở BI-07 |
+| `stream_kpi_1m` | **DirectQuery** | Fact real-time | Trang 5. Bản sao mẫu chỉ dùng Import với CSV |
 | `ops.streaming_latency` | **DirectQuery** | Vận hành | Trang 5 |
+| `latency_st09` | Import | Đối chiếu độ trễ | Hai lượt continuous của ST-09 |
 | `ops.dq_results`, `ops.reconciliation` | Import | Vận hành | Trang 5 |
 | `recommendations` (view DS) | Import | Fact | Trang 2: "Gợi ý theo luật" cạnh bảng `product_pair_counts`. Có từ G5 |
 | `association_rules` (view DS) | Import | Fact | Trang 6. Không nối `dim_department` nên RLS không lọc bảng này: luật là tri thức chung, không phải số bán theo ngành |
@@ -59,7 +61,8 @@ dim_department[department_id]   1 ─→ * product_360[department_id]
 dim_aisle[aisle_id]             1 ─→ * department_sales[aisle_id]
 dim_aisle[aisle_id]             1 ─→ * product_360[aisle_id]
 product_360[product_id]         1 ─→ * product_pair_counts[p1]      (active)
-product_360[product_id]         1 ─→ * product_pair_counts[p2]      (inactive, dùng USERELATIONSHIP)
+product_360[product_id]         1 ─→ * product_pair_counts[p2]      (inactive)
+product_360[product_id]         1 ─→ * pair_partner[product_id]
 product_360[product_id]         1 ─→ * recommendations[product_id]                       (G5)
 product_360[product_id]         1 ─→ * association_rules[consequent_product_id]          (G5, drill-through)
 ```
@@ -90,15 +93,22 @@ Promo Item Share  = DIVIDE ( SUM ( department_sales[promo_items] ), [Dept Items]
 Dept Orders (có mặt ngành) =
 IF ( HASONEVALUE ( department_sales[aisle_id] ), SUM ( department_sales[orders] ) )
 
--- Cặp sản phẩm: xem theo p2 khi người dùng chọn sản phẩm ở vai trò p2
+-- Gold lưu p1 < p2. Sau khi đảo hướng, sản phẩm ở p2 có ID lớn hơn đối tác.
 Pair Count as P2 =
-CALCULATE ( SUM ( product_pair_counts[pair_count] ),
-            USERELATIONSHIP ( product_360[product_id], product_pair_counts[p2] ) )
+CALCULATE ( SUM ( pair_partner[pair_count] ), pair_partner[product_id] > pair_partner[partner_id] )
 
 -- Real-time
 Orders last 5 min =
-CALCULATE ( SUM ( stream_kpi_1m[orders] ),
-            stream_kpi_1m[minute] >= UTCNOW () - TIME ( 0, 5, 0 ) )
+VAR AsOf = UTCNOW ()
+RETURN COALESCE (
+    CALCULATE ( SUM ( stream_kpi_1m[orders] ),
+                stream_kpi_1m[minute] >= AsOf - TIME ( 0, 5, 0 ),
+                stream_kpi_1m[minute] <= AsOf ),
+    0
+)
+Stream Updated Through = MAX ( stream_kpi_1m[minute] )
+DQ Fail Rate =
+DIVIDE ( SUM ( dq_results[failed] ), SUM ( dq_results[passed] ) + SUM ( dq_results[failed] ) )
 ```
 
 **Bẫy cộng dồn sai:** `department_sales[orders]` là số đơn **có món** của aisle đó. Một đơn mua ở 3 aisle sẽ được đếm 3 lần khi cộng qua các aisle. Vì vậy:
@@ -111,11 +121,11 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 
 | Trang | Visual chính | Bộ lọc / tương tác |
 |---|---|---|
-| **1 · Tổng quan** | 5 thẻ KPI (Orders, Items, Revenue (sim), Avg Basket, Reorder Rate); đường Revenue theo `dim_date[year_month]`; cột Orders theo `source` | Slicer khoảng ngày (`dim_date`); nút sang trang 3, 4 |
-| **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`product_pair_counts` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
+| **1 · Tổng quan** | 5 thẻ KPI (Orders, Items, Revenue (sim), Avg Basket, Reorder Rate); đường Revenue theo `dim_date[year_month]`; cột Orders theo `source` và bảng sản phẩm mua nhiều | Slicer khoảng ngày (`dim_date`); nút sang trang 3, 4 và drill-through từ bảng sản phẩm |
+| **2 · Chi tiết sản phẩm** (đích drill-through) | Ảnh (`image_url`), thẻ giá hiện hành / KM / Nutri-Score / NOVA; bảng top 10 sản phẩm hay mua kèm (`pair_partner` theo `lift`) | Drill-through field: `product_360[product_id]`; nút *Back* |
 | **3 · Bộ lọc 1: thời gian mua** | Ma trận nhiệt `order_dow` × `order_hour_of_day` (`kpi_by_dow_hour`); đường Orders theo ngày | Slicer ngày; bookmark "Theo giờ" / "Theo ngày" |
 | **4 · Bộ lọc 2: danh mục** | Treemap Dept Revenue theo department → aisle; bảng top sản phẩm (`product_360`); cột Promo Item Share | Slicer department / aisle; chuột phải → *Drill through* sang trang 2 |
-| 5 · Vận hành & real-time | Thẻ `Orders last 5 min`; đường `stream_kpi_1m`; p50/p95 độ trễ theo `eh_region`; bảng `dq_results` (nhãn pipeline ưu tiên `pipeline_name`), `reconciliation` | Auto page refresh (mục 6) |
+| 5 · Vận hành & real-time | Đơn trong 5 phút, mốc cập nhật UTC, đường KPI trong 60 phút. Độ trễ vận hành theo lượt phát lại và so sánh ST-09. DQ theo tập dữ liệu và luật, đối soát theo ngày và tầng | Auto page refresh (mục 6) |
 | 6 · Luật kết hợp (G5) | Bảng luật (vế trái → vế phải, support, confidence, lift); scatter support × confidence, cỡ điểm theo lift; thẻ số luật | Slicer `confidence`, `lift`, `antecedent_size`; drill-through sang trang 2 theo `consequent_product_id` |
 | 7 · Thực nghiệm thuật toán (G5) | Thời gian theo MinSupp / quy mô / số item; speedup và efficiency theo core; MapReduce và Spark; HitRate@10 kèm baseline | Slicer `experiment`, `grain`, `platform`, `algo`; bookmark "Hiệu năng" / "Chất lượng luật". Danh sách biểu đồ ở [ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md) |
 
@@ -131,11 +141,11 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 
 | Role | Bảng lọc | Biểu thức DAX |
 |---|---|---|
-| `DeptManager` | `dim_department` | xem bên dưới |
+| `DeptManager` | `dim_department`, `dim_aisle`, `bi_user_access` | Lọc theo người đang xem |
 | `Executive` | (không lọc) | — |
 
 ```dax
--- Role DeptManager, bộ lọc trên bảng dim_department
+-- Role DeptManager, bộ lọc trên dim_department và dim_aisle
 [department_id]
     IN CALCULATETABLE (
         VALUES ( bi_user_access[department_id] ),
@@ -145,10 +155,13 @@ CALCULATE ( SUM ( stream_kpi_1m[orders] ),
 
 **Vì sao lọc trên `dim_department` mà không tạo quan hệ tới `bi_user_access`:**
 - Bộ lọc đi theo quan hệ một chiều từ dim sang fact (`department_sales`, `product_360`), không cần bật lọc hai chiều.
-- `bi_user_access` không nằm trong đường lọc của bất kỳ visual nào.
+- `dim_aisle` cũng có bộ lọc theo ngành để slicer chỉ hiện những nhóm được cấp quyền.
+- `bi_user_access` chỉ hiện dòng của chính người xem trong vai trò DeptManager.
+- `Pair Count as P2` dùng quan hệ hoạt động từ `product_360` tới `pair_partner` để giữ bộ lọc RLS.
 
 **Phạm vi:**
-- `kpi_daily` và `kpi_by_dow_hour` không có cột department nên **không** bị RLS lọc. Ghi rõ trong báo cáo: trang Tổng quan là số toàn hệ thống.
+- Các thẻ KPI và biểu đồ Tổng quan lấy số toàn hệ thống từ `kpi_daily`. Ma trận Thời gian mua lấy số toàn hệ thống từ `kpi_by_dow_hour`. Bảng sản phẩm trên Tổng quan chịu RLS theo ngành, giống bảng sản phẩm trên trang Danh mục.
+- `pair_partner` được lọc theo sản phẩm đang xem (`product_id`). DeptManager vẫn có thể thấy tên sản phẩm đi kèm thuộc ngành khác (`partner_id`) và các chỉ số của cặp. Nhóm chấp nhận phạm vi này để bảng mua kèm đủ ngữ cảnh.
 - Nếu muốn lọc cả các trang đó, phải thêm `department_id` vào grain của hai bảng ở [05 §2.2](05_gold_serving.md).
 
 **Kiểm tra:**
@@ -173,7 +186,11 @@ Có ba lớp, chi tiết vì sao ở [devops/06 §5.3](../devops/06_de_den_dashb
    ```
    URL chứa khóa, không dán vào code hay chat.
 5. Pipeline stream gửi dữ liệu vào ([04 §4.5](04_streaming.md)).
-6. *New dashboard* `Instacart Live` → *Edit → Add a tile → Custom streaming data* → `instacart_rt` → Card `orders` và Line chart theo `minute`.
+6. Tạo Card `orders` từ *Custom streaming data*. Với Line chart, dùng
+   `minute` trên trục thời gian và giá trị lớn nhất của `orders` trong phút.
+   Nếu trình tạo streaming tile không có phép Max, dựng Line chart trong
+   report dùng dữ liệu lịch sử của `instacart_rt` rồi ghim vào dashboard.
+   Kiểm tra cả hai tile khi gửi lại cùng một giá trị cho cùng phút.
 7. Ghim thêm các visual của trang 1 (*Pin visual*) để dashboard có cả số batch và số real-time.
 
 **b. DirectQuery + auto page refresh (trang 5):**
@@ -227,7 +244,7 @@ tra Refresh history trước khi thử lại.
 - [ ] Ảnh sản phẩm hiện trên trang 2 cho các sản phẩm `matched`.
 - [ ] Người A (DeptManager, produce) và người B (DeptManager, dairy eggs) thấy trang 4 khác nhau; giảng viên (Executive) thấy hết. Có ảnh chụp.
 - [ ] Mobile layout cho cả 4 trang, có ảnh chụp trên điện thoại.
-- [ ] Demo 95/5: tile `Instacart Live` tăng trong ≤ 1 phút sau khi phát nốt; trang 5 cập nhật với auto page refresh trong Desktop.
+- [ ] Demo 95/5: tile `Instacart Live` tăng sau khi phát nốt; trang 5 cập nhật với auto page refresh trong Desktop.
 - [ ] Trang 5 hiển thị độ trễ cùng / khác region từ `ops.streaming_latency`.
 - [ ] Tổng Orders trên trang 1 = `SELECT sum(orders) FROM gold.kpi_daily` (khớp số liệu nguồn).
 - [ ] File `powerbi/*.pbip` đã commit, không có `cache.abf` hay thông tin đăng nhập.

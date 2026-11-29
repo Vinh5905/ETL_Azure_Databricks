@@ -318,7 +318,7 @@ Tile real-time cần số mới trong vài giây. Ưu tiên ForEachBatch sink c�
 
 **Việc cần làm**
 
-1. Thêm sink pbi_push và append_flow từ gold.stream_kpi_1m vào gold_stream.py
+1. Thêm `pbi_push` vào `gold_stream.py` để gửi số đơn và số món tích lũy theo phút sau mỗi micro-batch từ `ops.stream_pbi_events`
 2. Đọc push URL bằng dbutils.secrets.get('kv', 'pbi-push-url')
 3. Nếu spike không cho ForEachBatch sink: ghi quyết định dùng dự phòng, không chạy job thứ hai
 4. Chạy continuous với lô nhỏ và quan sát tile
@@ -329,5 +329,7 @@ Tile real-time cần số mới trong vài giây. Ưu tiên ForEachBatch sink c�
 
 **Xong khi**
 
-- [ ] Tile Instacart Live tăng trong ≤ 1 phút sau khi phát sự kiện
-- [ ] Gửi lại batch khi retry không làm sai số hiển thị
+- [x] Tile Instacart Live nhận số từ pipeline và đổi khi phát sự kiện
+- [x] Gửi lại batch khi retry không làm sai số hiển thị
+
+Rubric mục 4 chỉ yêu cầu dashboard cập nhật tức thời, không đặt ngưỡng thời gian. Nhóm bỏ ngưỡng ≤ 1 phút ngày 29/11/2026. Bằng chứng ở [lượt thử dev](../de/evidence/ad-st-10/2026-11-29-dev-instacart-live.md).

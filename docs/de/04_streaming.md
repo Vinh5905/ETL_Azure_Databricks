@@ -304,7 +304,7 @@ def streaming_latency():
                     F.lit(spark.conf.get("dbx_region", "unknown")).alias("dbx_region")))
 ```
 
-- Trên classic compute, `stream_pair_counts_10m` ở chế độ *append* chỉ ghi một cửa sổ khi watermark đã qua cửa sổ đó, tức trễ khoảng 10 + 2 phút. Tile real-time vì vậy lấy từ `stream_kpi_1m` (cửa sổ 1 phút).
+- Trên classic compute, `stream_pair_counts_10m` ở chế độ *append* chỉ ghi sau khi watermark qua cuối cửa sổ 10 phút. `stream_kpi_1m` cũng ghi khi watermark qua cuối cửa sổ một phút. Tile Instacart Live đọc số đếm tạm theo micro-batch ở §4.5.
 - `streaming_latency` không qua watermark nên có ngay.
 
 ### 4.4 Đo độ trễ khác region (rubric 3.3)
@@ -321,34 +321,63 @@ def streaming_latency():
 
 ### 4.5 Đẩy số lên tile Power BI (push semantic model)
 
-**Ưu tiên:** ForEachBatch sink của LDP. Tính năng này đang preview; phải spike xem chạy được trên classic Advanced không.
+Spike xác nhận ForEachBatch sink có thể gửi POST trên classic. Khi bật
+`enable_power_bi_push=true`, pipeline lưu sự kiện đã loại trùng vào
+`ops.stream_pbi_events`. Flow `pbi_events_to_sink` đọc các dòng mới của bảng này và
+sink `pbi_push` tính số Orders và Items tích lũy cho các phút vừa có dữ liệu.
+Sink luôn gửi phút lớn nhất của snapshot sau cùng, ngay cả khi batch chỉ có
+sự kiện tới trễ của phút cũ. Batch rỗng không làm mới số trên Card.
+Mặc định `enable_power_bi_push=false`. Chỉ bật khi
+[BI08](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/81) xác nhận
+model, dashboard và secret `kv/pbi-push-url` sẵn sàng.
 
-```python
-import json, requests
+BI08 đã xác minh một hàng gửi bằng Microsoft Entra ID vào `instacart_rt`
+được Power BI nhận và hiển thị trên Card. Khi nghiệm thu sink của ST10,
+kiểm thêm luồng `pbi_events_to_sink` đọc được `kv/pbi-push-url` và POST thành công
+qua Push URL trên cùng model. [Kết quả BI08](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/269)
 
-PUSH_URL = dbutils.secrets.get("kv", "pbi-push-url")
+Mỗi dòng gửi là số đếm tạm tại thời điểm đọc snapshot cho phút đó.
+`minute` dùng ISO 8601 UTC. Sink chia mảng JSON để mỗi request dưới 15 KB.
+Nếu POST lỗi HTTP hoặc lỗi mạng, sink ghi cảnh báo theo batch và bỏ qua lần
+đẩy đó để các flow khác vẫn chạy. Một POST lỗi mạng có thể đã đến Power BI.
+Sink giữ lỗi cấu hình Push URL, quyền đọc secret và lỗi dữ liệu để pipeline báo lỗi.
+Checkpoint mới bắt đầu từ các commit mới của bảng sự kiện. Khi khởi động lại,
+flow tiếp tục từ checkpoint hiện có. Dùng pipeline dev cách ly và đợi flow đọc
+bảng sẵn sàng trước khi phát lô thử.
 
+**Đối soát khi gửi lại.** Power BI ghi thêm hàng sau POST. Khi retry, sink
+gửi tổng của sự kiện đã lưu cho từng phút. Với cùng snapshot, retry gửi lại
+cùng số. Với snapshot có thêm dữ liệu, tổng phút tăng. Card dùng giá trị
+nhận gần nhất. Line chart dùng `MAX(orders)` theo `minute` để tránh cộng lặp
+các tổng tích lũy của cùng phút. Khi thử retry trên dev, gửi lại đúng cùng
+phút và giá trị rồi đối chiếu hai tile. [Power BI real-time streaming](https://learn.microsoft.com/power-bi/connect-data/service-real-time-streaming)
 
-@dp.foreach_batch_sink(name="pbi_push")
-def pbi_push(df, batch_id):
-    rows = [{"minute": r.minute.isoformat(), "orders": r.orders, "items": r.items}
-            for r in df.collect()]                        # vài dòng mỗi batch, collect được
-    if rows:
-        requests.post(PUSH_URL, data=json.dumps(rows), timeout=10).raise_for_status()
+**Đo độ trễ đầu cuối.** Trước khi chạy dev continuous, thống nhất khung giờ
+ngoài lịch batch 02:00–03:00 giờ Việt Nam và chờ P1 xác nhận đã dừng
+`pl_master` và bật Event Hubs Sub B. Từ `bundles/`, dùng cùng hai cờ khi
+kiểm và triển khai pipeline dev cách ly:
 
-
-@dp.append_flow(target="pbi_push")
-def kpi_to_pbi():
-    return spark.readStream.table(f"{GOLD}.stream_kpi_1m")
+```bash
+databricks bundle validate -t dev --var enable_power_bi_push=true --var stream_continuous=true
+databricks bundle deploy -t dev --var enable_power_bi_push=true --var stream_continuous=true
 ```
 
-Tên decorator `foreach_batch_sink` lấy theo tài liệu preview, cần kiểm lại khi spike.
+Quan sát tile đổi sau khi phát sự kiện. Rubric không đặt ngưỡng thời gian,
+nên chỉ cần ảnh hoặc đoạn quay màn hình. Nếu tile không đổi, kiểm thời điểm
+ghi batch vào `ops.stream_pbi_events` và thời điểm sink hoàn tất. KPI Gold tiếp tục chốt theo watermark 2 phút.
 
-**Dự phòng nếu không có ForEachBatch sink:**
-- Một job Structured Streaming chạy ngoài pipeline, đọc `gold.stream_kpi_1m` và `foreachBatch` với cùng hàm, không chạy được cùng lúc. Lý do: nó cần cluster thứ hai, và cộng với pipeline continuous là 8 vCPU, vượt quota.
-- Vì vậy dự phòng thực tế là: pipeline continuous chỉ cập nhật `gold.stream_kpi_1m`, còn Power BI đọc bảng này bằng DirectQuery và bật auto page refresh khi trình chiếu ([07 §6](07_power_bi.md)).
+Sau thử nghiệm, dừng dev continuous, triển khai lại với
+`enable_power_bi_push=false` và `stream_continuous=false`, rồi xác nhận
+pipeline đã về triggered. Phương án dự phòng dùng DirectQuery và auto page
+refresh khi trình chiếu theo [07 §6](07_power_bi.md).
 
-Gửi lại một batch (khi pipeline retry) chỉ làm tile nhận thêm một bản ghi của cùng phút. Tile hiển thị giá trị mới nhất nên không sai số. Đây là đầu ra duy nhất **không** cần chống trùng tuyệt đối.
+**Demo prod 95/5.** Trước lượt phát 95%, tạo PR bật cả
+`enable_power_bi_push: "true"` và `stream_continuous: "true"` ở target prod.
+Giữ lịch triggered ở trạng thái `PAUSED`. Service principal CI chạy pipeline
+prod đã có quyền `READ` trên secret scope `kv`. Đợi CI triển khai và flow
+`pbi_events_to_sink` sẵn sàng rồi mới phát 95%. Checkpoint mới chỉ đọc các
+commit mới, vì vậy không bật sink sau khi đã phát xong lượt này.
+Sau demo, dừng continuous và đưa hai cờ về `"false"` qua PR.
 
 ## 5. Chế độ chạy
 
@@ -356,7 +385,7 @@ Gửi lại một batch (khi pipeline retry) chỉ làm tile nhận thêm một 
 |---|---|---|
 | Triggered theo lịch 15 phút | Khi Event Hubs hoạt động và lịch đã bật | Job `instacart-stream-15m` bỏ khung 02:00–03:00 giờ Việt Nam |
 | Chạy tay một lần | Kiểm thử dev rồi kiểm event log | `databricks bundle run -t dev stream_schedule` |
-| **Continuous** | Buổi demo, đo độ trễ | CI prod triển khai với `stream_continuous=true` và giữ lịch stream `PAUSED`. Sau demo, dừng pipeline rồi đưa cấu hình về triggered. |
+| **Continuous** | Buổi demo, đo độ trễ | CI prod triển khai với `stream_continuous=true` và giữ lịch stream `PAUSED`. Demo 95/5 bật thêm `enable_power_bi_push=true` trước lượt 95%. Sau demo, dừng pipeline và đưa cả hai cờ về `false` qua PR. |
 
 Trước khi chạy continuous, tạm dừng lịch batch và xác nhận các lượt batch đang chạy đã kết thúc để giữ quota 4 vCPU.
 
@@ -392,6 +421,7 @@ Các lệnh phát đủ tập train, truy vấn đối soát ba mốc và demo 9
 6. Ghi kết quả vào `ops.reconciliation`. Ảnh chụp bước 5 là bằng chứng "chạy lại không ghi đè, không nhân dữ liệu" cho báo cáo.
 
 **Kịch bản demo 95/5:**
+- Xác nhận cả hai cờ prod đã bật và flow Power BI sẵn sàng theo mục 4.5.
 - Trước buổi demo phát `--to-frac 0.95`.
 - Trong buổi demo phát `--from-frac 0.95 --to-frac 1.0` với `--rate 20`.
 - Khán giả thấy tile tăng dần trong khoảng 5 phút.
