@@ -336,8 +336,9 @@ qua Push URL trên cùng model. [Kết quả BI08](https://github.com/Vinh5905/E
 
 Mỗi dòng gửi là số đếm tạm tại thời điểm đọc snapshot cho phút đó.
 `minute` dùng ISO 8601 UTC. Sink chia mảng JSON để mỗi request dưới 15 KB.
-Checkpoint mới đọc từ bảng sự kiện và các lần khởi động lại tiếp tục từ
-checkpoint. Nên dùng pipeline dev cách ly và đợi flow khởi động trước khi phát.
+Checkpoint mới bắt đầu từ các commit mới của bảng sự kiện. Khi khởi động lại,
+flow tiếp tục từ checkpoint hiện có. Dùng pipeline dev cách ly và đợi flow đọc
+bảng sẵn sàng trước khi phát lô thử.
 
 **Đối soát khi gửi lại.** Power BI ghi thêm hàng sau POST. Khi retry, sink
 gửi tổng của sự kiện đã lưu cho từng phút. Với cùng snapshot, retry gửi lại
@@ -346,8 +347,10 @@ nhận gần nhất. Line chart dùng `MAX(orders)` theo `minute` để tránh c
 các tổng tích lũy của cùng phút. Khi thử retry trên dev, gửi lại đúng cùng
 phút và giá trị rồi đối chiếu hai tile. [Power BI real-time streaming](https://learn.microsoft.com/power-bi/connect-data/service-real-time-streaming)
 
-**Đo độ trễ đầu cuối.** Khi có Event Hubs và secret, chạy dev continuous
-với `enable_power_bi_push=true`. Ghi UTC lúc phát sự kiện và lúc tile đổi
+**Đo độ trễ đầu cuối.** Trước khi chạy dev continuous, thống nhất khung giờ
+ngoài lịch batch 02:00–03:00 giờ Việt Nam và chờ P1 xác nhận đã dừng
+`pl_master` và bật Event Hubs Sub B. Dùng `enable_power_bi_push=true`
+và `stream_continuous=true`. Ghi UTC lúc phát sự kiện và lúc tile đổi
 cho cùng phút để kiểm ngưỡng 60 giây của
 [ST10](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/73). Nếu vượt
 ngưỡng, kiểm thời điểm ghi batch vào `ops.stream_pbi_events` và thời điểm

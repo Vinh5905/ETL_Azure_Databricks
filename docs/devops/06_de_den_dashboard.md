@@ -149,10 +149,10 @@ Bảng gold dành cho Power BI phải **nhỏ và đã tổng hợp sẵn**. Kh�
 
 **Cách triển khai push:**
 1. P3 tạo *streaming semantic model* kiểu API và lấy **push URL**. URL này chứa key, nên lưu vào Key Vault với tên `pbi-push-url`.
-2. Flow `kpi_to_pbi` trong pipeline dùng ForEachBatch sink để gửi phút UTC, số đơn và số món đã chốt từ `stream_kpi_1m`. Xem cấu hình, retry và giới hạn watermark ở [de/04 §4.5](../de/04_streaming.md#45-đẩy-số-lên-tile-power-bi-push-semantic-model).
+2. Flow `pbi_events_to_sink` đọc `ops.stream_pbi_events`. ForEachBatch sink gửi số đơn và số món tích lũy theo phút UTC sau mỗi micro-batch có dữ liệu mới. Xem cách cấu hình và đối soát retry ở [de/04 §4.5](../de/04_streaming.md#45-đẩy-số-lên-tile-power-bi-push-semantic-model).
 3. Ghim tile streaming lên **dashboard** Power BI cạnh các visual của report.
 
-Trong buổi demo, ghi thời gian từ lúc phát nốt phần đơn còn lại đến khi tile đổi số. Gold phải chốt phút trước khi gửi KPI. Các trang DirectQuery cập nhật khi bấm *Refresh visuals*.
+Trong buổi demo, ghi thời gian từ lúc phát nốt phần đơn còn lại đến khi tile đổi số. Các trang DirectQuery dùng KPI Gold đã chốt và cập nhật khi bấm *Refresh visuals*.
 
 ### 5.4 Bảo mật: chia sẻ và RLS (1 điểm)
 
