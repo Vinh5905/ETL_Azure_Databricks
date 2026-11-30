@@ -39,3 +39,20 @@ ROW (
 ```
 
 Minh chứng là kết quả truy vấn từ mô hình đang chạy. Có thể lặp lại trong giao diện Desktop ở **Danh mục → Modeling → View as**, chọn **DeptManager** và nhập từng định danh Gold vào **Other user**.
+
+## Đối soát khóa `dim_aisle[aisle_id]`
+
+Power Query tạo `dim_aisle` bằng cách lấy các bộ ba phân biệt `(aisle_id, aisle, department_id)` từ `product_360`. Đối chiếu trực tiếp trên Gold ngày 30/11/2026 để phát hiện một `aisle_id` gắn với nhiều tên hoặc ngành:
+
+```sql
+WITH aisles AS (
+    SELECT DISTINCT aisle_id, aisle, department_id
+    FROM instacart.gold.product_360
+)
+SELECT COUNT(*) AS aisle_rows,
+       COUNT(DISTINCT aisle_id) AS distinct_aisle_ids,
+       COUNT_IF(aisle_id IS NULL) AS null_aisle_ids
+FROM aisles;
+```
+
+Kết quả **134 dòng, 134 khóa phân biệt, 0 khóa rỗng**. Lượt Refresh Desktop dùng cho phép thử DeptManager đã nạp mô hình và truy vấn được `dim_aisle` qua quan hệ của trang Danh mục.
