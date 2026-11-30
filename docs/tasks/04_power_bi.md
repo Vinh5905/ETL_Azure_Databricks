@@ -219,8 +219,10 @@ Bảo mật mức dòng theo email người xem; lọc trên dim_department và 
 
 **Xong khi**
 
-- [ ] gold.bi_user_access có ≥ 2 người ở 2 department
+- [x] gold.bi_user_access có ≥ 2 người ở 2 department
 - [ ] View as người A chỉ thấy department được cấp ở trang 4
+
+Phiên Refresh Gold ngày 30/11/2026 xác nhận 2 người dùng thuộc 2 ngành hàng. [Kết quả đối soát](../../powerbi/evidence/ad-bi-06/README.md).
 
 ### AD-BI-07
 
