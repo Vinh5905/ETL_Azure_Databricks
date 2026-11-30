@@ -1,6 +1,6 @@
 # Khai phá tập mục phổ biến và gợi ý giỏ hàng
 
-> Bản khung được lập trước khi chạy E7 để cố định quy tắc chọn champion. Các ô ghi **Chờ số liệu** sẽ được điền từ run/statement thực tế; E6/Hadoop local được để cho đợt sau.
+> Quy tắc chọn champion được ghi trước khi chạy E7. E6/Hadoop local được để cho đợt sau.
 
 ## Mục tiêu và thiết kế
 
@@ -23,17 +23,17 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 |---|---|---|---|
 | E1 · kiểm đúng đắn | 3 cấp, scale 10%, 321.030 giao dịch mỗi cấp | Job run `832149813436594`; run keys bên dưới | Cả ba cấp: itemsets và luật một vế phải khớp giữa DApriori, DATID và MLlib FP-Growth (`check_passed = true`) |
 | E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 99/99 lượt `ok` |
-| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884`, lượt sửa `1085529596799469`; statement `01f1ec5a-e0a2-1284-a785-731d48ceff31` | 42 `ok`, 1 `timeout`; hai lượt FP-Growth product 200% đang chạy lại |
+| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884`, lượt sửa `1085529596799469`, statement `01f1ec78-7a61-1ee6-b02d-86c44d18f835` | 42 `ok` và 3 `timeout`, đủ ba lượt cho mỗi cấu hình |
 | E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 36/36 lượt `ok` |
 | E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`, `19693101770420`; statements `01f1ec6c-cdfc-1d72-a4ed-85bf0e468800`, `01f1ec6c-cf4a-1777-a337-826621ae2a80` | 54/54 lượt `ok`, đủ ba lần đo cho mỗi cấu hình |
-| E7 · holdout | HitRate/Precision/Recall@10 và coverage cho cấu hình luật và baseline | Job `746048303698296`, `1086376174301715`; statement `01f1ebec-f767-10d7-a5ea-ef178492eb13` | Đủ 9 cấu hình val và baseline val/test. Chờ chấm champion trên test. |
+| E7 · holdout | HitRate/Precision/Recall@10 và coverage cho cấu hình luật và baseline | Job `746048303698296`, `1086376174301715`, `305984365212896`, statements `01f1ec7c-4407-11b5-9d3f-2895ec4291af`, `01f1ec7c-4be0-15e0-81b5-102559c61346` | Đủ 9 cấu hình val, 2 baseline và 1 kết quả test của champion. |
 
 ### Đối chiếu với bài báo
 
 | Khía cạnh | Fernandez-Basso et al. (2024) | Đồ án Instacart | Diễn giải sau khi có kết quả |
 |---|---|---|---|
-| Dữ liệu | Poker (1,025 triệu giao dịch, 78 item), Susy (5 triệu), Higgs (11 triệu), Otto (90.000, 93 item) | Instacart, xấp xỉ 49.688 sản phẩm, thêm cấp aisle và department | Chờ số liệu |
-| Thuật toán | DApriori, DATID và DECLAT tìm đầy đủ tập mục trên RDD, so với YAFIM và PFP | DApriori, DATID và PySpark MLlib FP-Growth | Xem E1 để đối chiếu tính đúng đắn. Chờ E2 để so hiệu năng. |
+| Dữ liệu | Poker (1,025 triệu giao dịch, 78 item), Susy (5 triệu), Higgs (11 triệu), Otto (90.000, 93 item) | Instacart, 49.677 sản phẩm trong chỉ mục prior v1, thêm cấp aisle và department | E3 đo từ 321.030 tới 6.429.748 giao dịch tại cấp product. Mức 200% nhân bản giỏ. |
+| Thuật toán | DApriori, DATID và DECLAT tìm đầy đủ tập mục trên RDD, so với YAFIM và PFP | DApriori, DATID và PySpark MLlib FP-Growth | E1 khớp tập mục và luật một vế phải. Trong E2, thứ hạng thời gian thay đổi theo cấp và MinSupport. |
 | Độ sâu itemset | Tập item nhỏ trong bài báo | Exhaustive ở aisle/department; product giới hạn `k <= 3` | Nêu đây là giới hạn thiết kế để xử lý catalog lớn |
 | Môi trường | Nền tảng và phần cứng theo bài báo | Databricks sandbox, job cluster tối đa 4 vCPU | Không so sánh thời gian tuyệt đối chéo phần cứng/nền tảng |
 | Đếm ứng viên | Cách lọc giao dịch của bài báo | DApriori broadcast `bc_items` để bỏ item không nằm trong ứng viên; vẫn quét giao dịch gốc mỗi bậc | Nêu khác biệt cài đặt, không coi là khác biệt thuật toán |
@@ -62,7 +62,7 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 
 Ở điểm này, DApriori và DATID có thời gian gần nhau; FP-Growth chậm hơn và dùng bộ nhớ tăng thêm lớn hơn. Đây là một điểm đơn trên product 25%, không đủ để xếp hạng tổng thể; E2–E5 sẽ đo các ngưỡng, cấp item, quy mô và số core còn lại.
 
-Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộng, trong đó phần lớn là khởi động cluster. Dự toán lưới khoảng 250 run vẫn giữ **15–20 giờ máy và 6–8 USD VM + DBU**: E3 còn chạy đến 200% và E2/E5 bao gồm aisle, department. Đơn giá dựa trên lịch sử chi phí trong [docs/devops/chi_phi_quota.md](../devops/chi_phi_quota.md); số billing cuối sẽ được đối chiếu sau các lượt lớn.
+Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộng, trong đó phần lớn là khởi động cluster. Dự toán trước khi chạy lưới là **15–20 giờ máy và 6–8 USD VM + DBU**. Đơn giá dựa trên lịch sử chi phí trong [docs/devops/chi_phi_quota.md](../devops/chi_phi_quota.md). Chi phí thực tế cần đối chiếu với billing của Sub C.
 
 **Hiệu năng:** E2–E5 sẽ được phân tích bằng thời gian driver, bộ nhớ tăng thêm, số itemset/luật, speedup và efficiency theo định nghĩa ở [docs/ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md). `peak_mem_mb` là mức tăng so với baseline trong JVM dùng chung, không phải tổng bộ nhớ tiến trình. Không so sánh trực tiếp thời gian giữa các nền tảng khác nhau.
 
@@ -77,6 +77,14 @@ Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộn
 Ở cấp aisle, giảm MinSupport từ 0,02 xuống 0,01 làm số luật tăng từ 1.644 lên 6.763 với cả ba thuật toán. Trung vị thời gian tại 0,02 lần lượt là 131,16 giây (DApriori), 155,82 giây (DATID) và 665,91 giây (FP-Growth). Tại product 25%, MinSupport 0,002, ba thuật toán đều sinh 579 luật. Trung vị thời gian tương ứng là 41,61, 44,36 và 156,90 giây. FP-Growth lại nhanh nhất ở cả ba ngưỡng department đã đo. Thứ hạng thay đổi theo cấp dữ liệu và ngưỡng, vì vậy kết quả trên sandbox chỉ phù hợp với một phần kết luận về tốc độ PFP của bài báo. Nguồn cho cả ba hình và các trung vị là statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`.
 
 RSS của FP-Growth biến động rõ giữa các cấu hình. Vì job cluster có thể dùng lại JVM giữa các lượt, RSS tăng thêm còn phụ thuộc mức bộ nhớ đang giữ lúc lấy baseline. Cần đọc đường bộ nhớ như số tăng trong từng lượt, không dùng mức tăng nhỏ để kết luận thuật toán tiêu thụ ít bộ nhớ tổng thể.
+
+### E3 · Quy mô giao dịch
+
+![E3: thời gian và RSS tăng thêm theo quy mô giao dịch ở cấp product](figures/e3-transaction-scale.png)
+
+Khi tăng từ 321.030 giao dịch (10%) lên 6.429.748 (200%), trung vị thời gian của DApriori tăng từ 21,80 lên 173,26 giây, còn DATID tăng từ 21,66 lên 201,81 giây. FP-Growth có trung vị 65,07 giây ở 10%. Cả ba lượt FP-Growth ở 200% chạm timeout 30 phút, nên hình để trống trung vị thời gian và bộ nhớ tại điểm này. Mức 200% dùng giỏ nhân bản từ tập prior; phép đo phản ánh tăng số dòng xử lý.
+
+Hai lượt FP-Growth ban đầu lỗi JVM heap được chạy lại với 64 partition trong run `1085529596799469`. Lần timeout ban đầu giữ nguyên. Khi đối chiếu ba lượt ở 200%, cần lưu ý cách chia partition đã thay đổi cho hai lượt chạy lại. Nguồn số liệu của hình là statement `01f1ec78-7a61-1ee6-b02d-86c44d18f835`.
 
 ### E4 · Tác động của top-N
 
@@ -98,13 +106,16 @@ Ba lượt FP-Growth product 100% tạo 1.811, 590 và 92 dòng luật ở các 
 |---|---|---:|---:|---:|---:|
 | Luật 0,001 / 0,1 có bù món phổ biến | val | 24,2432 | 2,9711 | 6,1618 | 74,0616 |
 | Popularity | val | 22,9062 | 2,7590 | 5,6376 | 0 |
+| Champion 0,001 / 0,1 có bù món phổ biến | test | 24,3433 | 2,9811 | 6,1530 | 73,8750 |
 | Popularity | test | 22,9544 | 2,7701 | 5,6444 | 0 |
 
 ![HitRate@10 và Precision@10 theo MinConfidence và MinSupport trên validation, với đường baseline popularity](figures/ds-e7-validation.png)
 
 Hình E7 dùng số liệu từ run holdout `1086376174301715` trên 62.232 đơn validation. Hai trục tung dùng khoảng hẹp quanh baseline để thấy chênh lệch giữa các cấu hình.
 
-Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đầu trong bốn cấu hình đạt coverage đơn từ 50%. HitRate@10 có bù món phổ biến cao hơn baseline **1,34 điểm phần trăm** trên validation. Chỉ dùng luật cho HitRate@10 **18,87%**, thấp hơn popularity **4,04 điểm phần trăm**. Hai số đo lần lượt phản ánh hành vi API và đóng góp riêng của luật. Kết luận trên test của cấu hình được đăng ký sẽ bổ sung từ job `ds_champion`.
+Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đầu trong bốn cấu hình đạt coverage đơn từ 50%. HitRate@10 có bù món phổ biến cao hơn baseline **1,34 điểm phần trăm** trên validation. Chỉ dùng luật cho HitRate@10 **18,87%**, thấp hơn popularity **4,04 điểm phần trăm**. Hai số đo lần lượt phản ánh hành vi API và đóng góp riêng của luật.
+
+Job `305984365212896` đăng ký cấu hình này thành `instacart.ml.basket_rules@champion`, phiên bản 1. Trên 62.132 đơn test, HitRate@10 có bù món phổ biến cao hơn baseline **1,39 điểm phần trăm** (24,3433% và 22,9544%). Kết luận giới hạn ở cách chia holdout và cơ chế bù món được đo. Số liệu test ở statement `01f1ec7c-4be0-15e0-81b5-102559c61346`. Lượt chạy lại đánh giá E7 giữ đúng 9 dòng validation và 2 dòng baseline, với 0 khóa trùng ở statement `01f1ec7c-4407-11b5-9d3f-2895ec4291af`.
 
 ### Cách tổng hợp lưới E2–E5
 
