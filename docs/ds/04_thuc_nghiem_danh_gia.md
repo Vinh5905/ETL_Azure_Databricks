@@ -356,6 +356,12 @@ CREATE TABLE IF NOT EXISTS instacart.ml.experiment_runs (
 | Sửa thuật toán sau khi đã chạy | Tăng `algo_version` trong `run_key` (vd. `dapriori@2`), chạy lại phần liên quan | Không trộn số đo của hai phiên bản code |
 | Vấp quota khi đổi cluster | Tự retry sau 3 phút (`max_retries: 2`) | Vòng chưa bắt đầu thì chưa ghi gì |
 
+E3 ở product 200%, FP-Growth, MinSupport 0,002 từng cạn Java heap ở run benchmark
+`138435865410884`. Khi chạy lại các lần thiếu kết quả của điểm này, FP-Growth dùng 64
+partition trên cùng node 4 vCPU và giữ nguyên tập giao dịch, ngưỡng và giới hạn k.
+Số partition được ghi vào `experiment_runs.machine` và tham số MLflow. Giữ kết quả
+timeout đã ghi theo cấu hình ban đầu và nêu khác biệt partition khi so sánh thời gian.
+
 ## 7. E7: đánh giá luật trên holdout
 
 ### 7.1 Cách đánh giá
