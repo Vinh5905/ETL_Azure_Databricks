@@ -36,4 +36,4 @@ Bốn cấu hình đạt coverage đơn từ 50%. Trong số đó, cặp 0,001 /
 
 - Statement `01f1ebec-f767-10d7-a5ea-ef178492eb13` xác nhận 10 dòng validation (9 cấu hình và 1 baseline), 1 dòng baseline test và 11 khóa riêng biệt theo `(run_key, min_confidence, eval_part, k)`.
 - Trong MLflow `/Shared/instacart-ds`, cả 11 run holdout có trạng thái `FINISHED` và có `hit_rate_at_10`, `precision_at_10`, `recall_at_10`, `order_coverage`.
-- Kiểm tra MERGE không thêm dòng trùng sau khi chạy lại: chờ lượt `evaluate_holdout` tiếp theo trong job champion.
+- Chạy lại `evaluate_holdout --all-e7` trong job champion `305984365212896`, task run `363980175754390`. Statement `01f1ec7c-4407-11b5-9d3f-2895ec4291af` trả đúng 9 dòng E7 validation, 1 baseline validation, 1 baseline test và 0 khóa trùng theo `(run_key, min_confidence, eval_part, k)`.
