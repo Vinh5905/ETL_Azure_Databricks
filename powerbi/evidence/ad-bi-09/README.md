@@ -4,7 +4,15 @@
 
 Ngày 30/11/2026, đã publish báo cáo và semantic model `instacart` vào workspace capacity chia sẻ `instacart-bi`. Kiểm tra qua API xác nhận báo cáo trỏ đúng semantic model. Định nghĩa PBIR đọc lại từ Service có 28 vị trí visual mobile trên đủ 5 trang.
 
-Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_CredentialsNotSpecified`. Cần cấu hình OAuth2 cho kết nối Databricks của semantic model trước khi đối chiếu KPI Gold hoặc xác nhận lịch refresh. Lịch hiện đang tắt.
+Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_CredentialsNotSpecified`. Sau khi đăng nhập OAuth2 cho nguồn Databricks, lượt Refresh qua API hoàn tất lúc **09:58:14 ngày 30/11/2026 (UTC+7)**. Truy vấn DAX trực tiếp từ Service xác nhận:
+
+| KPI | Measure trên Service | Tổng từ `kpi_daily` | Kết quả |
+|---|---:|---:|---|
+| Đơn hàng | 3.346.083 | 3.346.083 | Khớp |
+| Số món | 33.819.106 | 33.819.106 | Khớp |
+| Doanh thu giả lập | 149.545.597,50 | 149.545.597,50 | Khớp |
+
+`product_360` có **49.688 sản phẩm**. Lượt đối soát này là refresh theo yêu cầu. Lịch 04:00 và lượt chạy theo lịch được kiểm riêng.
 
 ## Cấu hình cần kiểm
 
