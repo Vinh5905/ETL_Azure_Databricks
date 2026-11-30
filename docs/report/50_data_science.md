@@ -23,9 +23,9 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 |---|---|---|---|
 | E1 · kiểm đúng đắn | 3 cấp, scale 10%, 321.030 giao dịch mỗi cấp | Job run `832149813436594`; run keys bên dưới | Cả ba cấp: itemsets và luật một vế phải khớp giữa DApriori, DATID và MLlib FP-Growth (`check_passed = true`) |
 | E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 99/99 lượt `ok` |
-| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884`; statement `01f1ec5a-e0a2-1284-a785-731d48ceff31` | 42 `ok`, 1 `timeout`; chờ chạy lại hai lượt FP-Growth product 200% |
+| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884`, lượt sửa `1085529596799469`; statement `01f1ec5a-e0a2-1284-a785-731d48ceff31` | 42 `ok`, 1 `timeout`; hai lượt FP-Growth product 200% đang chạy lại |
 | E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 36/36 lượt `ok` |
-| E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`, `19693101770420`; statement `01f1ec5a-a51c-1318-bb85-48682e4bbf15` | Đã ghi 33/54 lượt `ok` trước khi tách job. Lượt riêng xử lý phần còn thiếu. |
+| E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`, `19693101770420`; statements `01f1ec6c-cdfc-1d72-a4ed-85bf0e468800`, `01f1ec6c-cf4a-1777-a337-826621ae2a80` | 54/54 lượt `ok`, đủ ba lần đo cho mỗi cấu hình |
 | E7 · holdout | HitRate/Precision/Recall@10 và coverage cho cấu hình luật và baseline | Job `746048303698296`, `1086376174301715`; statement `01f1ebec-f767-10d7-a5ea-ef178492eb13` | Đủ 9 cấu hình val và baseline val/test. Chờ chấm champion trên test. |
 
 ### Đối chiếu với bài báo
@@ -83,6 +83,12 @@ RSS của FP-Growth biến động rõ giữa các cấu hình. Vì job cluster 
 ![E4: thời gian và RSS tăng thêm theo số item cho phép](figures/e4-top-n.png)
 
 Ở top-100, còn 587.431 giỏ có ít nhất một item sau lọc, so với 803.462 khi dùng mọi item. Trung vị FP-Growth giảm từ 171,79 giây với mọi item xuống 41,92 giây ở top-100. Cả kích thước danh mục và số giỏ cùng thay đổi, nên phép đo chưa tách riêng được phần tác động của mỗi yếu tố. Điểm “Tất cả” đặt ở mốc danh mục 49.677 loại sản phẩm trên trục log. Số liệu ở statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`.
+
+### E5 · Speedup và hiệu suất trên 1, 2 và 4 core
+
+![E5: speedup và hiệu suất so với 1 core, theo cấp product và aisle](figures/e5-speedup-efficiency.png)
+
+Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Ở cấp product 25%, speedup trên 4 core chỉ đạt **0,91–0,96×**. Dataset nhỏ hơn có thể khiến chi phí điều phối và các bước xử lý trên driver chiếm tỷ trọng lớn hơn, nhưng bộ đo này chưa tách thời gian từng bước để định lượng nguyên nhân. Hình dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
 
 ### E7 · Chất lượng gợi ý trên holdout
 
