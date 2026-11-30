@@ -15,7 +15,7 @@
           "fontSize": {
             "expr": {
               "Literal": {
-                "Value": "24D"
+                "Value": "10D"
               }
             }
           }
