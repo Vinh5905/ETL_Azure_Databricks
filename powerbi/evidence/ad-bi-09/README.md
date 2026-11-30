@@ -12,7 +12,13 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 | Số món | 33.819.106 | 33.819.106 | Khớp |
 | Doanh thu giả lập | 149.545.597,50 | 149.545.597,50 | Khớp |
 
-`product_360` có **49.688 sản phẩm**. Lượt đối soát này là refresh theo yêu cầu. Lịch 04:00 và lượt chạy theo lịch được kiểm riêng.
+`product_360` có **49.688 sản phẩm**. Lượt đối soát này là refresh theo yêu cầu.
+
+## Lịch refresh và App
+
+Đã bật lịch refresh **04:00 UTC+7 hằng ngày** cho semantic model `instacart`. Đọc lại cấu hình Service xác nhận lịch bật, một khung giờ 04:00, múi giờ `SE Asia Standard Time` và đủ bảy ngày. Lượt refresh theo lịch đầu tiên chưa đến thời điểm chạy.
+
+Đã phát hành `Instacart Analytics` dưới dạng **Org app** trong `instacart-bi`. Service liệt kê hai audience **Quản lý ngành hàng** và **Ban điều hành**. Bản Quản lý ngành hàng có bốn trang Tổng quan, Chi tiết sản phẩm, Thời gian mua và Danh mục, dùng chung semantic model Gold `instacart` với báo cáo đầy đủ.
 
 ## Cấu hình cần kiểm
 
@@ -21,4 +27,4 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 - Gán tài khoản trường được xác nhận vào vai trò thích hợp tại **Semantic model → Security**. Với người xem App, giới hạn quyền tại audience và giữ chính sách RLS của mô hình.
 - Chụp trang Danh mục khi thử DeptManager A, DeptManager B và Executive. Ghi ngành thấy được trong từng lượt. Hai thành viên xem App bằng tài khoản trường có Pro hoặc trial còn hạn và tự chụp minh chứng.
 
-Kết quả App, quyền truy cập, ảnh trên điện thoại và lịch sử refresh sẽ được ghi sau khi xác minh trên Service.
+Kết quả quyền truy cập của hai tài khoản được chỉ định, ảnh trên điện thoại và lượt refresh theo lịch sẽ được ghi sau khi xác minh trên Service.
