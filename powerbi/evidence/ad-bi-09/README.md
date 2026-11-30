@@ -2,7 +2,9 @@
 
 ## Chuẩn bị
 
-Ngày 30/11/2026, đã kiểm kê workspace `instacart-bi` trên Power BI Service. Workspace dùng capacity chia sẻ và hiện có report thử. Report chính và semantic model `instacart` chưa xuất hiện trong lần kiểm kê.
+Ngày 30/11/2026, đã publish báo cáo và semantic model `instacart` vào workspace capacity chia sẻ `instacart-bi`. Kiểm tra qua API xác nhận báo cáo trỏ đúng semantic model. Định nghĩa PBIR đọc lại từ Service có 28 vị trí visual mobile trên đủ 5 trang.
+
+Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_CredentialsNotSpecified`. Cần cấu hình OAuth2 cho kết nối Databricks của semantic model trước khi đối chiếu KPI Gold hoặc xác nhận lịch refresh. Lịch hiện đang tắt.
 
 ## Cấu hình cần kiểm
 
@@ -11,4 +13,4 @@ Ngày 30/11/2026, đã kiểm kê workspace `instacart-bi` trên Power BI Servic
 - Gán tài khoản trường được xác nhận vào vai trò thích hợp tại **Semantic model → Security**. Với người xem App, giới hạn quyền tại audience và giữ chính sách RLS của mô hình.
 - Chụp trang Danh mục khi thử DeptManager A, DeptManager B và Executive. Ghi ngành thấy được trong từng lượt. Hai thành viên xem App bằng tài khoản trường có Pro hoặc trial còn hạn và tự chụp minh chứng.
 
-Trạng thái publish, App, quyền truy cập, ảnh và lịch sử refresh sẽ được ghi sau khi xác minh trên Service.
+Kết quả App, quyền truy cập, ảnh trên điện thoại và lịch sử refresh sẽ được ghi sau khi xác minh trên Service.
