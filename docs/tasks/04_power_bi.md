@@ -153,8 +153,10 @@ Hai trang KPI theo thời gian: thẻ KPI, xu hướng doanh thu giả lập, he
 
 **Xong khi**
 
-- [ ] Số trên thẻ Orders khớp gold.kpi_daily
-- [ ] Hai nút bookmark chuyển đúng trạng thái
+- [x] Số trên thẻ Orders khớp gold.kpi_daily
+- [x] Hai nút bookmark chuyển đúng trạng thái
+
+Power BI Desktop đã Refresh Gold ngày 30/11/2026. Thẻ Đơn hàng khớp `SUM(gold.kpi_daily.orders)` ở mức **3.346.083**. Hai nút hiện đúng biểu đồ theo ngày và ma trận theo thứ × giờ. [Ảnh nghiệm thu AD-BI-04](../../powerbi/evidence/ad-bi-04/README.md).
 
 ### AD-BI-05
 
