@@ -11,3 +11,31 @@ ROW (
 ```
 
 Kết quả có **2 người dùng khác nhau thuộc 2 ngành hàng**, `produce` và `dairy eggs`.
+
+## View as cho hai tài khoản Gold
+
+Thực hiện phép thử `View as` bằng kết nối Analysis Services local tới chính mô hình Power BI Desktop vừa Refresh. Mỗi kết nối áp dụng vai `DeptManager` và định danh từ `bi_user_access`, rồi truy vấn các trường ngành hàng, nhóm sản phẩm, bảng sản phẩm và measure `Dept Revenue` dùng ở trang **Danh mục**.
+
+| Ngành được cấp | Ngành duy nhất trả về | Số nhóm sản phẩm | Số sản phẩm | Doanh thu giả lập |
+|---|---|---:|---:|---:|
+| `produce` (4) | `produce` (4) | 5 | 1.684 | 21.229.263,15 |
+| `dairy eggs` (16) | `dairy eggs` (16) | 10 | 3.449 | 31.937.858,04 |
+
+Ở mỗi lượt, toàn bộ nhóm và sản phẩm trả về có đúng mã ngành được cấp. Khi bỏ vai trò, mô hình có 21 ngành và 49.688 sản phẩm. Measure `[Orders]` dùng ở **Tổng quan** vẫn trả **3.346.083** ở cả hai lượt.
+
+```dax
+EVALUATE
+ROW (
+    "Ngành hàng", SELECTEDVALUE ( dim_department[department] ),
+    "Mã ngành", SELECTEDVALUE ( dim_department[department_id] ),
+    "Số ngành", COUNTROWS ( dim_department ),
+    "Mã ngành của nhóm", SELECTEDVALUE ( dim_aisle[department_id] ),
+    "Số nhóm", COUNTROWS ( dim_aisle ),
+    "Mã ngành của sản phẩm", SELECTEDVALUE ( product_360[department_id] ),
+    "Số sản phẩm", COUNTROWS ( product_360 ),
+    "Doanh thu", [Dept Revenue],
+    "Tổng đơn", [Orders]
+)
+```
+
+Minh chứng là kết quả truy vấn từ mô hình đang chạy. Có thể lặp lại trong giao diện Desktop ở **Danh mục → Modeling → View as**, chọn **DeptManager** và nhập từng định danh Gold vào **Other user**.
