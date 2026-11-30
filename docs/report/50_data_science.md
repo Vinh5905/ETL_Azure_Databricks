@@ -22,10 +22,10 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 | Thí nghiệm | Chỉ số cần báo cáo | Run keys / bằng chứng | Kết quả |
 |---|---|---|---|
 | E1 · kiểm đúng đắn | 3 cấp, scale 10%, 321.030 giao dịch mỗi cấp | Job run `832149813436594`; run keys bên dưới | Cả ba cấp: itemsets và luật một vế phải khớp giữa DApriori, DATID và MLlib FP-Growth (`check_passed = true`) |
-| E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Job `138435865410884` | 99 lượt dự kiến, chờ kết quả |
-| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884` | 45 lượt dự kiến, chờ kết quả |
-| E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Job `138435865410884` | 36 lượt dự kiến, chờ kết quả |
-| E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`; statement `01f1ebf0-1223-1806-a6c0-7f834f45f905` | 33/54 lượt đã ghi `ok` trước khi tách job |
+| E2 · ngưỡng support | thời gian, bộ nhớ, số tập mục và số luật theo thuật toán/cấp | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 99/99 lượt `ok` |
+| E3 · quy mô | thời gian và bộ nhớ theo scale 10–200% | Job `138435865410884`; statement `01f1ec5a-e0a2-1284-a785-731d48ceff31` | 42 `ok`, 1 `timeout`; chờ chạy lại hai lượt FP-Growth product 200% |
+| E4 · top-N | thời gian, bộ nhớ, số tập mục và luật theo giới hạn N | Job `138435865410884`; statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a` | 36/36 lượt `ok` |
+| E5 · song song hóa | thời gian, speedup và efficiency theo core | Job `396312325069505`, `19693101770420`; statement `01f1ec5a-a51c-1318-bb85-48682e4bbf15` | Đã ghi 33/54 lượt `ok` trước khi tách job. Lượt riêng xử lý phần còn thiếu. |
 | E7 · holdout | HitRate/Precision/Recall@10 và coverage cho cấu hình luật và baseline | Job `746048303698296`, `1086376174301715`; statement `01f1ebec-f767-10d7-a5ea-ef178492eb13` | Đủ 9 cấu hình val và baseline val/test. Chờ chấm champion trên test. |
 
 ### Đối chiếu với bài báo
@@ -65,6 +65,24 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 Hai job DS-1 (E1 và điểm đo) mất khoảng 0,59 giờ elapsed tổng cộng, trong đó phần lớn là khởi động cluster. Dự toán lưới khoảng 250 run vẫn giữ **15–20 giờ máy và 6–8 USD VM + DBU**: E3 còn chạy đến 200% và E2/E5 bao gồm aisle, department. Đơn giá dựa trên lịch sử chi phí trong [docs/devops/chi_phi_quota.md](../devops/chi_phi_quota.md); số billing cuối sẽ được đối chiếu sau các lượt lớn.
 
 **Hiệu năng:** E2–E5 sẽ được phân tích bằng thời gian driver, bộ nhớ tăng thêm, số itemset/luật, speedup và efficiency theo định nghĩa ở [docs/ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md). `peak_mem_mb` là mức tăng so với baseline trong JVM dùng chung, không phải tổng bộ nhớ tiến trình. Không so sánh trực tiếp thời gian giữa các nền tảng khác nhau.
+
+### E2 · Tác động của ngưỡng support
+
+![E2: thời gian và RSS tăng thêm theo MinSupport ở ba cấp item](figures/e2-time-memory.png)
+
+![E2: số tập phổ biến theo kích thước k cho từng MinSupport](figures/e2-itemsets-by-size.png)
+
+![E2: số luật một vế phải và tổng số luật theo MinSupport](figures/e2-rule-count.png)
+
+Ở cấp aisle, giảm MinSupport từ 0,02 xuống 0,01 làm số luật tăng từ 1.644 lên 6.763 với cả ba thuật toán. Trung vị thời gian tại 0,02 lần lượt là 131,16 giây (DApriori), 155,82 giây (DATID) và 665,91 giây (FP-Growth). Tại product 25%, MinSupport 0,002, ba thuật toán đều sinh 579 luật. Trung vị thời gian tương ứng là 41,61, 44,36 và 156,90 giây. FP-Growth lại nhanh nhất ở cả ba ngưỡng department đã đo. Thứ hạng thay đổi theo cấp dữ liệu và ngưỡng, vì vậy kết quả trên sandbox chỉ phù hợp với một phần kết luận về tốc độ PFP của bài báo. Nguồn cho cả ba hình và các trung vị là statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`.
+
+RSS của FP-Growth biến động rõ giữa các cấu hình. Vì job cluster có thể dùng lại JVM giữa các lượt, RSS tăng thêm còn phụ thuộc mức bộ nhớ đang giữ lúc lấy baseline. Cần đọc đường bộ nhớ như số tăng trong từng lượt, không dùng mức tăng nhỏ để kết luận thuật toán tiêu thụ ít bộ nhớ tổng thể.
+
+### E4 · Tác động của top-N
+
+![E4: thời gian và RSS tăng thêm theo số item cho phép](figures/e4-top-n.png)
+
+Ở top-100, còn 587.431 giỏ có ít nhất một item sau lọc, so với 803.462 khi dùng mọi item. Trung vị FP-Growth giảm từ 171,79 giây với mọi item xuống 41,92 giây ở top-100. Cả kích thước danh mục và số giỏ cùng thay đổi, nên phép đo chưa tách riêng được phần tác động của mỗi yếu tố. Điểm “Tất cả” đặt ở mốc danh mục 49.677 loại sản phẩm trên trục log. Số liệu ở statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`.
 
 ### E7 · Chất lượng gợi ý trên holdout
 
