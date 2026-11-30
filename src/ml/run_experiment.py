@@ -46,8 +46,20 @@ PARAMS = (
 )
 
 
+def _fp_partition_count(cfg: dict[str, Any]) -> int | None:
+    """Chia nhỏ FP-tree của điểm E3 product 200% để giảm tải bộ nhớ trên driver."""
+    if (
+        cfg.get("experiment") == "E3"
+        and cfg.get("algo") == "fpgrowth"
+        and cfg.get("grain") == "product"
+        and cfg.get("scale_pct") == 200
+    ):
+        return 64
+    return None
+
+
 def _fp_freq(df: DataFrame, cfg: dict[str, Any]) -> tuple[dict[tuple[int, ...], int], Any]:
-    model = fpgrowth(df, cfg["min_support"], cfg["min_confidence"])
+    model = fpgrowth(df, cfg["min_support"], cfg["min_confidence"], num_partitions=_fp_partition_count(cfg))
     max_k = cfg.get("max_k")
     freq = {
         tuple(sorted(row["items"])): int(row["freq"])
@@ -199,6 +211,8 @@ def _log_mlflow(cfg: dict[str, Any], row: dict[str, Any]) -> tuple[str | None, s
         mlflow.set_experiment(experiment)
         with mlflow.start_run(run_name=f"{cfg['experiment']}-{cfg['run_key'][:8]}") as run:
             params = {key: cfg.get(key) for key in PARAMS}
+            if (partitions := _fp_partition_count(cfg)) is not None:
+                params["fp_num_partitions"] = partitions
             mlflow.log_params({key: "null" if value is None else value for key, value in params.items()})
             metrics = {
                 key: row[key]
@@ -306,6 +320,8 @@ def run_config(spark: SparkSession, cfg: dict[str, Any], *, log_mlflow: bool = T
         data_version=cfg.get("data_version", "v1"),
     )
     row, freq, rules = execute_run(spark, cfg, df)
+    if (partitions := _fp_partition_count(cfg)) is not None:
+        row["machine"] = json.dumps({"fp_num_partitions": partitions})
     try:
         if row["status"] == "ok" and cfg.get("persist"):
             try:

@@ -125,6 +125,7 @@ targets:
       - level: CAN_VIEW
         group_name: users
     variables:
+      enable_off: "true"
       # G3 prod: bật silver từ stream (baskets) và fact Gold. Chỉ chạy batch prod sau khi
       # pipeline stream prod đã tạo hai bảng stream và đã chạy create_views.sql.
       enable_baskets: "true"
