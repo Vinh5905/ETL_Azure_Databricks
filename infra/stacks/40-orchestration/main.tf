@@ -13,7 +13,8 @@
 #     activated = var.triggers_on, mặc định false (AD-OPS-26)
 # [x] PR đặt triggers_on = true trong infra/envs/40-orchestration.tfvars, chỉ mở sau khi pl_master
 #     chạy tay đạt (adf/README.md "Nghiệm thu sau khi P1 publish", docs/devops/06 mục 3 bước 8).
-#     Kèm trigger_end_time để chỉ chạy một lượt 02:00 30/11/2026 làm bằng chứng (#28)
+#     Kèm trigger_end_time để chỉ chạy một lượt 02:00 30/11/2026 làm bằng chứng (#28). Lượt đó không
+#     chạy vì trigger bị dừng tay trước giờ; nhóm chọn tắt hẳn (triggers_on = false), không chạy lại
 
 data "terraform_remote_state" "core" {
   backend = "azurerm"
@@ -295,6 +296,7 @@ resource "azurerm_data_factory_trigger_schedule" "master_daily" {
   )["pl_master"].name
   activated = var.triggers_on
   # Hết end_time thì ADF không gọi pl_master nữa dù trigger vẫn Started. null = không giới hạn.
+  # ADF hiểu end_time theo time_zone bên dưới (giờ VN), kể cả khi giá trị có hậu tố Z.
   end_time = var.trigger_end_time
 
   frequency = "Day"

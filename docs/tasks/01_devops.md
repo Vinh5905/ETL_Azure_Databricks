@@ -1064,9 +1064,9 @@ pl_master gọi job Databricks theo job ID nên phải apply sau lần deploy bu
 
 **Xong khi**
 
-- [ ] ADF Studio thấy pl_ingest_off và pl_master giống JSON trong repo
-- [ ] Trigger hằng ngày ở trạng thái Started sau PR bật
-- [ ] Có ít nhất một lần chạy pl_master theo lịch thành công trong Monitor
+- [x] ADF Studio thấy pl_ingest_off và pl_master giống JSON trong repo (plan 40-orchestration ở #303 không đổi pipeline nào)
+- [x] Trigger hằng ngày ở trạng thái Started sau PR bật (#303, Activity Log `triggers/start/action` 12:38 UTC 29/11)
+- [ ] Có ít nhất một lần chạy pl_master theo lịch thành công trong Monitor (không đạt: trigger bị dừng tay trước lượt 02:00 30/11, nhóm chọn tắt trigger, không chạy lại; xem #28)
 
 ### AD-OPS-27
 

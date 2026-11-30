@@ -20,7 +20,7 @@ variable "triggers_on" {
 }
 
 variable "trigger_end_time" {
-  description = "Thời điểm tr_master_daily ngừng gọi pl_master (RFC3339, ví dụ 2026-11-30T05:00:00Z). null = chạy hằng ngày không giới hạn."
+  description = "Thời điểm tr_master_daily ngừng gọi pl_master (RFC3339, ví dụ 2026-11-30T05:00:00Z). ADF bỏ hậu tố Z và hiểu giờ này theo time_zone của trigger (giờ VN), không theo UTC. null = chạy hằng ngày không giới hạn."
   type        = string
   default     = null
 
