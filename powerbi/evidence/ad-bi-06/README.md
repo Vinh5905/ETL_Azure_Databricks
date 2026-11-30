@@ -56,3 +56,9 @@ FROM aisles;
 ```
 
 Kết quả **134 dòng, 134 khóa phân biệt, 0 khóa rỗng**. Lượt Refresh Desktop dùng cho phép thử DeptManager đã nạp mô hình và truy vấn được `dim_aisle` qua quan hệ của trang Danh mục.
+
+## View as Executive
+
+Mở bản PBIX tải từ Power BI Service sau khi semantic model `instacart` Refresh Gold thành công. Kiểm lại hai tài khoản DeptManager trên bản này và thu được cùng kết quả ở trên. Kết nối Analysis Services local với riêng vai `Executive` trả về **21 ngành, 134 nhóm sản phẩm và 49.688 sản phẩm**. Doanh thu giả lập là **149.545.597,50** và tổng đơn hàng là **3.346.083**, khớp số liệu toàn bộ mô hình.
+
+Phép thử trong mục này dùng chế độ View as trên mô hình Desktop. Kiểm tra vai trò và người xem App trên Service thuộc AD-BI-09.
