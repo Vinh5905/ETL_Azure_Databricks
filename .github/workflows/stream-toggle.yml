@@ -11,7 +11,7 @@ on:
         options: [up, down]
         default: up
   schedule:
-    - cron: "0 17 * * *" # 00:00 giờ Việt Nam: luôn tắt
+    - cron: "0 17 * * *" # 00:00 giờ Việt Nam, trừ lúc P1 giữ stream qua đêm
 
 permissions:
   id-token: write
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   toggle:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.KEEP_EVENT_HUBS_ON != 'true' }}
     runs-on: ubuntu-latest
     environment: stream
     env:
