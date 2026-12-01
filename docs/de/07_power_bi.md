@@ -140,7 +140,7 @@ KPI có icon nằm trên cùng, biểu đồ chính đặt giữa, biểu đồ 
 3. Bookmark: trên trang 3 tạo 2 bookmark (hiện ma trận giờ / hiện đường theo ngày). Hai nút gán *Action → Bookmark*.
 4. Tooltip page (tùy chọn): rê chuột lên một sản phẩm ở trang 4 thì hiện ảnh và giá.
 5. Bố cục điện thoại đặt KPI lên đầu. Trang Danh mục có thêm bộ lọc, bảng và nút mở chi tiết. Trang Thời gian mua giữ cả hai nút bookmark.
-6. Để giữ ngành khi chọn một dòng sản phẩm, ghim ngành bằng dropdown **Ngành hàng** hoặc chọn **Nhóm sản phẩm**. Bấm thanh biểu đồ để lọc nhanh. Power BI thay vùng chọn chéo khi bấm thường vào một visual khác. Có thể dùng **Chế độ tập trung** của bảng để xem nhiều dòng hơn.
+6. Sau khi bấm thanh biểu đồ, giữ **Ctrl** khi chọn dòng trong bảng để giữ vùng chọn ngành. Khi dùng bàn phím, đặt tiêu điểm vào dòng rồi bấm **Ctrl+Space**. Các dropdown **Ngành hàng** và **Nhóm sản phẩm** giữ bộ lọc khi bấm thường vào bảng. Có thể dùng **Chế độ tập trung** của bảng để xem nhiều dòng hơn.
 
 ## 5. Bảo mật mức dòng (RLS)
 

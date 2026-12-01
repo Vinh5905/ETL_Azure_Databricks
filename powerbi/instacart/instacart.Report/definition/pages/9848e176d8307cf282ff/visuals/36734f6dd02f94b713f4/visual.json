@@ -20,7 +20,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Dùng bộ lọc Ngành hàng để giữ ngành khi chọn sản phẩm.",
+                    "value": "Giữ Ctrl khi chọn dòng sau khi bấm biểu đồ, hoặc lọc theo Ngành hàng.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",
