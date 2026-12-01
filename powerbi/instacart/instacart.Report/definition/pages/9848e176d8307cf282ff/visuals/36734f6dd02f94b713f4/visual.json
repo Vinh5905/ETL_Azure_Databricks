@@ -20,7 +20,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Chọn nhóm để xem số đơn. Chọn sản phẩm để mở chi tiết.",
+                    "value": "Dùng bộ lọc Ngành hàng để giữ ngành khi chọn sản phẩm.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

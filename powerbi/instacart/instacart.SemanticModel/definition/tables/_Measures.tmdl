@@ -136,6 +136,28 @@ table _Measures
 			RETURN IF ( ISBLANK ( GroupNumber ), "Chưa có dữ liệu", FORMAT ( GroupNumber, "0" ) )
 		displayFolder: Chi tiết sản phẩm
 
+	measure 'Show Department Option' =
+			VAR DepartmentId = SELECTEDVALUE ( dim_department[department_id] )
+			RETURN IF ( NOT ISBLANK ( DepartmentId )
+			    && ( NOT ISFILTERED ( dim_aisle[aisle] )
+			        || CONTAINS ( VALUES ( dim_aisle[department_id] ), dim_aisle[department_id], DepartmentId ) ),
+			    1
+			)
+		isHidden
+		displayFolder: Danh mục
+
+	measure 'Show Aisle Option' =
+			VAR AisleId = SELECTEDVALUE ( dim_aisle[aisle_id] )
+			VAR DepartmentId = SELECTEDVALUE ( dim_aisle[department_id] )
+			RETURN IF ( NOT ISBLANK ( AisleId )
+			    && ( NOT ISFILTERED ( dim_department[department] )
+			        || ( NOT ISBLANK ( DepartmentId )
+			            && CONTAINS ( VALUES ( dim_department[department_id] ), dim_department[department_id], DepartmentId ) ) ),
+			    1
+			)
+		isHidden
+		displayFolder: Danh mục
+
 	partition _Measures = m
 		mode: import
 		source = #table(type table [Value = Int64.Type], {})
