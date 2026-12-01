@@ -4,7 +4,7 @@
   "position": {
     "x": 176,
     "y": 232,
-    "height": 464,
+    "height": 408,
     "width": 718,
     "z": 170,
     "tabOrder": 170
@@ -30,6 +30,21 @@
               "queryRef": "pair_partner.partner_name",
               "nativeQueryRef": "partner_name",
               "displayName": "Sản phẩm mua kèm"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pair_partner"
+                    }
+                  },
+                  "Property": "partner_id"
+                }
+              },
+              "queryRef": "pair_partner.partner_id",
+              "nativeQueryRef": "partner_id",
+              "displayName": "Mã"
             },
             {
               "field": {

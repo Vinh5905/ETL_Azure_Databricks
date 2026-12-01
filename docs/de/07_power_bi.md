@@ -127,19 +127,20 @@ KPI có icon nằm trên cùng, biểu đồ chính đặt giữa, biểu đồ 
 | Trang | Visual chính | Bộ lọc / tương tác |
 |---|---|---|
 | **1 · Tổng quan** | Năm thẻ chỉ số, đường doanh thu giả lập theo tháng, cột đơn theo nguồn và bảng **Sản phẩm mua nhiều · toàn kỳ** ở dưới | Bộ lọc khoảng ngày, drill-through từ bảng sản phẩm |
-| **2 · Chi tiết sản phẩm** | Bốn thẻ giá hiện hành, khuyến mãi, Nutri-Score, NOVA. Bảng sản phẩm hay mua kèm theo `lift` bên cạnh ảnh `image_url` | Drill-through qua `product_360[product_id]`, nút **Quay lại** |
+| **2 · Chi tiết sản phẩm** | Bốn thẻ giá hiện hành, khuyến mãi, Nutri-Score, NOVA. Bảng sản phẩm hay mua kèm theo `lift` bên cạnh ảnh `image_url` | Mở theo `product_360[product_id]`. Chọn một dòng trong bảng mua cùng để mở ảnh và bốn chỉ số của sản phẩm đó qua `pair_partner[partner_id]`. |
 | **3 · Thời gian mua** | Thẻ Đơn hàng và Số món. Ma trận nhiệt theo thứ và giờ hoặc đường đơn hàng theo ngày | Bộ lọc ngày, bookmark **Theo giờ** và **Theo ngày** |
-| **4 · Danh mục** | Thẻ đơn, doanh thu và tỷ trọng món khuyến mãi. Biểu đồ thanh ngang top ngành, bảng sản phẩm và nút mở chi tiết ở dưới | Dropdown **Ngành hàng** và **Nhóm sản phẩm** để lọc các visual |
+| **4 · Danh mục** | Thẻ đơn, doanh thu và tỷ trọng món khuyến mãi. Hai biểu đồ thanh ngang top 8, bảng sản phẩm và nút mở chi tiết ở dưới | **Ngành hàng** và **Nhóm sản phẩm** giới hạn lựa chọn của nhau theo mã ngành. Cả hai biểu đồ đều có thể lọc bảng sản phẩm. |
 | **5 · Vận hành** | Đơn trong 5 phút, mốc cập nhật UTC, đường đơn theo phút `HH:mm`, hai biểu đồ độ trễ, bảng DQ có dòng **Tổng** và bảng đối soát | Dropdown **Lượt phát lại**, Auto page refresh (mục 6) |
 | 6 · Luật kết hợp (G5) | Bảng luật (vế trái → vế phải, support, confidence, lift); scatter support × confidence, cỡ điểm theo lift; thẻ số luật | Slicer `confidence`, `lift`, `antecedent_size`; drill-through sang trang 2 theo `consequent_product_id` |
 | 7 · Thực nghiệm thuật toán (G5) | Thời gian theo MinSupp / quy mô / số item; speedup và efficiency theo core; MapReduce và Spark; HitRate@10 kèm baseline | Slicer `experiment`, `grain`, `platform`, `algo`; bookmark "Hiệu năng" / "Chất lượng luật". Danh sách biểu đồ ở [ds/04 §8](../ds/04_thuc_nghiem_danh_gia.md) |
 
 **Điều hướng** (rubric yêu cầu ≥ 4 report và có điều hướng):
 1. Thanh bên trái có nút điều hướng đến Tổng quan, Thời gian mua, Danh mục và Vận hành. Trang Chi tiết sản phẩm mở qua drill-through.
-2. Trên trang 2, nút *Back* (*Insert → Buttons → Back*).
+2. Trên trang 2, chọn một dòng rồi dùng **Mở chi tiết sản phẩm mua cùng**. Nút **Quay lại** trở về sản phẩm trước. Hai luồng drill-through chỉ truyền mã sản phẩm để bộ lọc từ trang trước không làm trống chi tiết.
 3. Bookmark: trên trang 3 tạo 2 bookmark (hiện ma trận giờ / hiện đường theo ngày). Hai nút gán *Action → Bookmark*.
 4. Tooltip page (tùy chọn): rê chuột lên một sản phẩm ở trang 4 thì hiện ảnh và giá.
-5. Bố cục điện thoại đặt KPI lên đầu, sau đó là một hoặc hai visual chính. Trang Thời gian mua giữ cả hai nút bookmark.
+5. Bố cục điện thoại đặt KPI lên đầu. Trang Danh mục có thêm bộ lọc, bảng và nút mở chi tiết. Trang Thời gian mua giữ cả hai nút bookmark.
+6. Để giữ ngành khi chọn một dòng sản phẩm, ghim ngành bằng dropdown **Ngành hàng** hoặc chọn **Nhóm sản phẩm**. Bấm thanh biểu đồ để lọc nhanh. Power BI thay vùng chọn chéo khi bấm thường vào một visual khác. Có thể dùng **Chế độ tập trung** của bảng để xem nhiều dòng hơn.
 
 ## 5. Bảo mật mức dòng (RLS)
 
@@ -168,6 +169,7 @@ KPI có icon nằm trên cùng, biểu đồ chính đặt giữa, biểu đồ 
 **Phạm vi:**
 - Các thẻ KPI và biểu đồ Tổng quan lấy số toàn hệ thống từ `kpi_daily`. Ma trận Thời gian mua lấy số toàn hệ thống từ `kpi_by_dow_hour`. Bảng sản phẩm trên Tổng quan chịu RLS theo ngành, giống bảng sản phẩm trên trang Danh mục.
 - `pair_partner` được lọc theo sản phẩm đang xem (`product_id`). DeptManager vẫn có thể thấy tên sản phẩm đi kèm thuộc ngành khác (`partner_id`) và các chỉ số của cặp. Nhóm chấp nhận phạm vi này để bảng mua kèm đủ ngữ cảnh.
+- Khi mở chi tiết sản phẩm mua cùng, tên, ảnh và chỉ số lấy từ `product_360` theo mã sản phẩm đã chọn. RLS trên `product_360` vẫn áp dụng. Sản phẩm thuộc ngành ngoài phạm vi của DeptManager hiện **Chi tiết không khả dụng**.
 - Nếu muốn lọc cả các trang đó, phải thêm `department_id` vào grain của hai bảng ở [05 §2.2](05_gold_serving.md).
 
 **Kiểm tra:**

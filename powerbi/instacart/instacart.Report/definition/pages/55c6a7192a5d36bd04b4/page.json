@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "55c6a7192a5d36bd04b4",
+  "displayName": "Chi tiết sản phẩm mua cùng",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 720,
+  "objects": {},
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "00f93591f832a1515b79",
+    "type": "Drillthrough",
+    "referenceScope": "Default",
+    "parameters": [
+      {
+        "name": "21f47d6cb15757e08b1e",
+        "boundFilter": "7bf0c1f569b033e1077d",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "pair_partner"
+              }
+            },
+            "Property": "partner_id"
+          }
+        }
+      }
+    ],
+    "acceptsFilterContext": "None"
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7bf0c1f569b033e1077d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "pair_partner"
+              }
+            },
+            "Property": "partner_id"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough",
+        "isHiddenInViewMode": true,
+        "isLockedInViewMode": true
+      }
+    ]
+  }
+}

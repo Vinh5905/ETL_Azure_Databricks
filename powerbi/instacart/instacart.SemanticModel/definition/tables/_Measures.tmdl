@@ -158,6 +158,61 @@ table _Measures
 		isHidden
 		displayFolder: Danh mục
 
+	measure 'Selected Partner ID' =
+			IF ( ISFILTERED ( pair_partner[partner_id] ), SELECTEDVALUE ( pair_partner[partner_id] ) )
+		isHidden
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner Name' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    SELECTEDVALUE ( product_360[product_name], "Chi tiết không khả dụng" ),
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner Price' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    [Selected Product Price],
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		formatString: #,0.00
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner Promotion' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    [Selected Product Promotion],
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner Nutri Score' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    [Selected Product Nutri Score],
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner NOVA' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    [Selected Product NOVA],
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		displayFolder: Chi tiết sản phẩm
+
+	measure 'Selected Partner Image' =
+			VAR PartnerId = [Selected Partner ID]
+			RETURN CALCULATE (
+			    SELECTEDVALUE ( product_360[image_url] ),
+			    KEEPFILTERS ( TREATAS ( { PartnerId }, product_360[product_id] ) )
+			)
+		dataCategory: ImageUrl
+		displayFolder: Chi tiết sản phẩm
+
 	partition _Measures = m
 		mode: import
 		source = #table(type table [Value = Int64.Type], {})
