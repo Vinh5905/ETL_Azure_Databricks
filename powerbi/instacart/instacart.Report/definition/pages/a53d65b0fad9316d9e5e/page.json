@@ -27,7 +27,7 @@
         }
       }
     ],
-    "acceptsFilterContext": "Default"
+    "acceptsFilterContext": "None"
   },
   "filterConfig": {
     "filters": [
@@ -47,5 +47,32 @@
         "howCreated": "Drillthrough"
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "826d9f225d1e92b76002",
+      "target": "b91310451f60ffd9af2c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "826d9f225d1e92b76002",
+      "target": "557e9f3a60de4b18a9d0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "826d9f225d1e92b76002",
+      "target": "557e9f3a60de4b18a9d1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "826d9f225d1e92b76002",
+      "target": "557e9f3a60de4b18a9d2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "826d9f225d1e92b76002",
+      "target": "557e9f3a60de4b18a9d3",
+      "type": "NoFilter"
+    }
+  ]
 }

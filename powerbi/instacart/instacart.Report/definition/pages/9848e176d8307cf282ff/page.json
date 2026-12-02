@@ -5,5 +5,92 @@
   "displayOption": "FitToPage",
   "width": 1280,
   "height": 720,
-  "objects": {}
+  "objects": {},
+  "visualInteractions": [
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "200f798ab769f62dafbb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "c22b4eb8a76c0bb2b214",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "df3e7ae703e61e2f29bb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "d915ed149f7ecc4e7bde",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "aff564bfa99ec1a12e48",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "e05755774e913ab18f4b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "43f3212e2cd275237b3a",
+      "target": "f50079c4175ed9296ad5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "200f798ab769f62dafbb",
+      "target": "c22b4eb8a76c0bb2b214",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c22b4eb8a76c0bb2b214",
+      "target": "200f798ab769f62dafbb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "200f798ab769f62dafbb",
+      "target": "43f3212e2cd275237b3a",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c22b4eb8a76c0bb2b214",
+      "target": "43f3212e2cd275237b3a",
+      "type": "DataFilter"
+    },
+    {
+      "source": "df3e7ae703e61e2f29bb",
+      "target": "d915ed149f7ecc4e7bde",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d915ed149f7ecc4e7bde",
+      "target": "df3e7ae703e61e2f29bb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "200f798ab769f62dafbb",
+      "target": "df3e7ae703e61e2f29bb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "200f798ab769f62dafbb",
+      "target": "d915ed149f7ecc4e7bde",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c22b4eb8a76c0bb2b214",
+      "target": "df3e7ae703e61e2f29bb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c22b4eb8a76c0bb2b214",
+      "target": "d915ed149f7ecc4e7bde",
+      "type": "NoFilter"
+    }
+  ]
 }

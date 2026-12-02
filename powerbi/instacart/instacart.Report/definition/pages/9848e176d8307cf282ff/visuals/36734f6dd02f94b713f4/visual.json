@@ -20,7 +20,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Chọn nhóm để xem số đơn. Chọn sản phẩm để mở chi tiết.",
+                    "value": "Giữ Ctrl khi chọn dòng sau khi bấm biểu đồ, hoặc lọc theo Ngành hàng.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",
