@@ -16,7 +16,9 @@ from pathlib import Path
 import requests
 
 SEARCH = "https://search.openfoodfacts.org/search"
-FIELDS = "code,product_name,brands,categories_tags,countries_tags,nutriscore_grade,nova_group,nutriments,image_url"
+FIELDS = (
+    "code,product_name,brands,categories_tags,countries,countries_tags,nutriscore_grade,nova_group,nutriments,image_url"
+)
 USER_AGENT = "InstacartCourseProject/1.0 (https://github.com/Vinh5905/ETL_Azure_Databricks)"
 
 
@@ -45,6 +47,14 @@ def hit_record(product: dict, hit: dict) -> dict:
     if not re.fullmatch(r"[0-9]{1,32}", code):
         raise ValueError("Mã OFF không hợp lệ")
     record = {**hit, "code": code, "_product_id": product["product_id"], "_search_query": product["product_name"]}
+    # Search-a-licious trả danh sách tag quốc gia dưới tên countries.
+    countries = record.pop("countries", None)
+    if (
+        not record.get("countries_tags")
+        and isinstance(countries, list)
+        and all(isinstance(tag, str) for tag in countries)
+    ):
+        record["countries_tags"] = countries
     canonical_json(record)  # Từ chối NaN hoặc payload không thể ghi JSON hợp lệ.
     return record
 
