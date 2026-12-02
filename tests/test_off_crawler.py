@@ -149,6 +149,27 @@ def test_record_rejects_invalid_payload(hit):
         hit_record(products(1)[0], hit)
 
 
+def test_search_publishes_country_tags_from_current_and_legacy_responses():
+    client, session, _ = http_client(
+        [
+            Response(
+                payload={
+                    "hits": [
+                        {"code": "00123", "countries": ["en:united-states"]},
+                        {"code": "00456", "countries_tags": ["en:canada"]},
+                        {"code": "00789", "countries": "United States"},
+                    ]
+                }
+            )
+        ]
+    )
+    records = [hit_record(products(1)[0], hit) for hit in client.search("Tea")]
+
+    assert "countries" in session.calls[0][2]["params"]["fields"].split(",")
+    assert [record.get("countries_tags") for record in records] == [["en:united-states"], ["en:canada"], None]
+    assert all("countries" not in record for record in records)
+
+
 def test_http_retries_429_and_503_and_spaces_every_request():
     responses = [Response(429, headers={"Retry-After": "1"}), Response(503), Response(payload={"hits": []})]
     client, session, _ = http_client(responses)
