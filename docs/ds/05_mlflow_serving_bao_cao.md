@@ -123,11 +123,17 @@ resources:
       permissions:
         - user_name: ${workspace.current_user.userName}
           level: CAN_MANAGE
-        - service_principal_name: ${var.func_sp_application_id}
-          level: CAN_QUERY
 ```
 
-Deploy thủ công sau lần chạy `ds-champion` đầu tiên. Workspace URL và hồ sơ CLI phải trỏ đến workspace prod; truyền client ID của identity `id-func-recommend` cùng version vừa đăng ký:
+Sau lần chạy `ds-champion` đầu tiên, dùng profile Sub C để nghiệm thu endpoint. Target `sandbox` cấp quyền cho người deploy và giữ tên endpoint cố định:
+
+```bash
+cd bundles/serving
+databricks bundle validate -t sandbox --profile <profile-sandbox> --var="champion_version=<version>"
+databricks bundle deploy -t sandbox --profile <profile-sandbox> --var="champion_version=<version>"
+```
+
+Function trỏ tới workspace chính. Khi triển khai ở workspace chính, P1 truyền client ID của identity `id-func-recommend` để target `prod` cấp quyền `CAN_QUERY` cho Function:
 
 ```bash
 cd bundles/serving
