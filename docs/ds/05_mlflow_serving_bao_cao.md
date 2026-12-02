@@ -60,13 +60,12 @@ from importlib.metadata import version
 
 import mlflow
 import pandas as pd
-from mlflow import MlflowClient
 from mlflow.models import infer_signature
 
 from ml.serving.basket_rules import BasketRules
 
 MODEL = "instacart.ml.basket_rules"
-ML_PKG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # src → giữ nguyên package ml
+ML_PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))             # src/ml
 PINNED_PACKAGES = ("mlflow", "pandas", "numpy", "pyarrow")
 
 
@@ -84,14 +83,18 @@ def register(rules_path: str, items_path: str, run_key: str, min_conf: float) ->
         info = mlflow.pyfunc.log_model(
             artifact_path="model", python_model=BasketRules(), signature=signature, input_example=example,
             artifacts={"rules": rules_path, "items": items_path}, pip_requirements=package_pins,
-            code_paths=[ML_PKG_ROOT],                                  # endpoint import được ml.serving.*
+            code_paths=[ML_PACKAGE_DIR],                               # code/ml giữ nguyên package ml
             registered_model_name=MODEL)
-    version = int(info.registered_model_version)
-    MlflowClient().set_registered_model_alias(MODEL, "champion", version)
-    return version
+        model_version = int(info.registered_model_version)
+        packaged = mlflow.pyfunc.load_model(f"models:/{MODEL}/{model_version}")
+        predictions = packaged.predict(example, params={"k": 10})
+        if len(predictions) != 10 or predictions["product_id"].nunique() != 10:
+            raise ValueError("Model không trả đúng 10 sản phẩm khác nhau cho giỏ mẫu")
+    return model_version
 ```
 
 - `rules_path` và `items_path` là file Parquet nhỏ, xuất từ `ml.association_rules` (lọc theo `run_key` của champion, `size(consequent) = 1`, `confidence ≥ min_conf`) và từ `ds_data.item_index` (cấp product). Hai file đi kèm model như artifact.
+- Job kiểm dự đoán từ URI của phiên bản vừa đăng ký. Sau khi giỏ mẫu trả đủ 10 sản phẩm khác nhau, job ghi `ml.champion` rồi chuyển alias `@champion`. Nếu tải model hoặc dự đoán lỗi, alias và dòng champion vẫn giữ giá trị cũ.
 - Đã chạy thử với MLflow 2.17 (local): `log_model` → `load_model` → `predict` cho đúng thứ tự gợi ý; signature suy ra gồm input `product_ids: Array(long)`, output 7 cột, tham số `k` mặc định 10.
 - Job `ds-champion` = `evaluate_holdout` (E7) → `champion` → `publish_gold`. Chạy tay, không đặt lịch.
 
@@ -120,11 +123,17 @@ resources:
       permissions:
         - user_name: ${workspace.current_user.userName}
           level: CAN_MANAGE
-        - service_principal_name: ${var.func_sp_application_id}
-          level: CAN_QUERY
 ```
 
-Deploy thủ công sau lần chạy `ds-champion` đầu tiên. Workspace URL và hồ sơ CLI phải trỏ đến workspace prod; truyền client ID của identity `id-func-recommend` cùng version vừa đăng ký:
+Sau lần chạy `ds-champion` đầu tiên, dùng profile Sub C để nghiệm thu endpoint. Target `sandbox` cấp quyền cho người deploy và giữ tên endpoint cố định:
+
+```bash
+cd bundles/serving
+databricks bundle validate -t sandbox --profile <profile-sandbox> --var="champion_version=<version>"
+databricks bundle deploy -t sandbox --profile <profile-sandbox> --var="champion_version=<version>"
+```
+
+Function trỏ tới workspace chính. Khi triển khai ở workspace chính, P1 truyền client ID của identity `id-func-recommend` để target `prod` cấp quyền `CAN_QUERY` cho Function:
 
 ```bash
 cd bundles/serving

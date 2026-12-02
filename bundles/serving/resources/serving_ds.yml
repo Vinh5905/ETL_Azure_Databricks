@@ -11,5 +11,3 @@ resources:
       permissions:
         - user_name: ${workspace.current_user.userName}
           level: CAN_MANAGE
-        - service_principal_name: ${var.func_sp_application_id}
-          level: CAN_QUERY
