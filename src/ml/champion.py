@@ -32,7 +32,7 @@ from ml.serving.basket_rules import BasketRules  # noqa: E402
 LOGGER = logging.getLogger(__name__)
 MODEL = "instacart.ml.basket_rules"
 CHAMPION_TABLE = "instacart.ml.champion"
-ML_PKG_ROOT = str(Path(ml.__path__[0]).parent)
+ML_PACKAGE_DIR = Path(ml.__path__[0])
 PINNED_PACKAGES = ("mlflow", "pandas", "numpy", "pyarrow")
 
 
@@ -167,11 +167,15 @@ def _register_model(
             input_example=example,
             artifacts={"rules": rules_path, "items": items_path},
             pip_requirements=package_pins,
-            code_paths=[ML_PKG_ROOT],
+            code_paths=[str(ML_PACKAGE_DIR)],
             registered_model_name=MODEL,
         )
         model_version = str(info.registered_model_version)
-        MlflowClient(registry_uri="databricks-uc").set_registered_model_alias(MODEL, "champion", model_version)
+        loaded_model = mlflow.pyfunc.load_model(f"models:/{MODEL}/{model_version}")
+        predictions = loaded_model.predict(example, params={"k": 10})
+        if predictions["product_id"].nunique() != 10 or len(predictions) != 10:
+            raise ValueError(f"Model phiên bản {model_version} không trả đúng 10 sản phẩm khác nhau cho giỏ mẫu")
+        LOGGER.info("Model phiên bản %s dự đoán được 10 sản phẩm khác nhau cho giỏ mẫu", model_version)
     return model_version
 
 
@@ -232,6 +236,7 @@ def run(spark: SparkSession) -> dict[str, Any]:
         )
         model_version = _register_model(rules_path, items_path, champion, baseline_hit_rate, test_metrics)
     _merge_champion(spark, champion, model_version, baseline_hit_rate)
+    MlflowClient(registry_uri="databricks-uc").set_registered_model_alias(MODEL, "champion", model_version)
     conclusion = "beats popularity" if champion["hit_rate_at_k"] > baseline_hit_rate else "does not beat popularity"
     LOGGER.info(
         "Champion run=%s confidence=%.3f val_hit_rate=%.6f baseline=%.6f (%s), test_hit_rate=%.6f, model_version=%s",
