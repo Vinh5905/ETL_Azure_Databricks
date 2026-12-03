@@ -29,7 +29,7 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 
 ## Kiểm chứng App và RLS trên Service ngày 03/12/2026
 
-- [Ảnh workspace](2026-12-03-app-audiences.jpg) xác nhận Org app **Instacart Analytics** và hai audience **Quản lý ngành hàng** và **Ban điều hành**. Hộp thoại Manage access trả đúng một thành viên, **P3 (Admin)**.
+- [Ảnh workspace](2026-12-03-app-audiences.jpg) xác nhận Org app **Instacart Analytics** và hai audience **Quản lý ngành hàng** và **Ban điều hành**. [Ảnh Manage access](workspace-manage-access.jpg) xác nhận workspace chỉ có **P3 (Admin)**. Thông tin email không xuất hiện trong ảnh.
 - [Ảnh Test as role DeptManager](2026-12-03-role-dairy-eggs.jpg) cho thấy người đang đăng nhập chỉ thấy ngành **dairy eggs** ở trang Danh mục. [Ảnh Test as role Executive](2026-12-03-role-executive.jpg) cho thấy trang Danh mục có nhiều ngành và doanh thu toàn hệ thống.
 - Gán người được ánh xạ vào **produce** vào vai **DeptManager** trong Security. [Ảnh Test as person](2026-12-03-role-produce.jpg) cho thấy bộ lọc Ngành hàng chỉ có **produce**. Service xác nhận **Assigned roles: DeptManager** và **Effective permission: None** cho tài khoản thử. Phép thử dùng mô phỏng của quản trị viên. Chưa cấp quyền mở App trực tiếp, quyền Build hoặc thành viên workspace.
 - Ảnh trên điện thoại thuộc AD-BI-10.
