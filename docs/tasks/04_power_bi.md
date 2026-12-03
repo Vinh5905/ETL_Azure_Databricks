@@ -284,8 +284,8 @@ Tile real-time vài giây cần streaming semantic model kiểu API; push URL ch
 
 **Xong khi**
 
-- [ ] Gửi thử một dòng bằng POST thấy tile đổi số
-- [ ] Dashboard có cả tile real-time và visual batch
+- [x] Gửi thử một dòng bằng POST thấy tile đổi số ([Card hiển thị 6 đơn](../../powerbi/evidence/ad-bi-08/2026-11-29-live-card.jpg))
+- [x] Dashboard có cả tile real-time và visual batch ([ảnh sau khi ghim](../../powerbi/evidence/ad-bi-08/2026-12-03-live-batch-and-stream.jpg))
 
 ### AD-BI-09
 
