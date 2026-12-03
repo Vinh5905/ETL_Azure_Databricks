@@ -25,6 +25,11 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 - Publish report `instacart` và semantic model cùng tên. Đăng nhập Databricks bằng OAuth2 ở phần kết nối của semantic model. Đặt lịch Refresh hằng ngày lúc **04:00 UTC+7**, đối chiếu kết quả lượt chạy theo lịch đầu tiên trong Refresh history.
 - Tạo App `Instacart Analytics` với hai audience được chỉ định. Quyền audience của Power BI App áp dụng theo report. Dùng một report cho Quản lý ngành hàng gồm trang 1–4 và một report đầy đủ cho Ban điều hành. Hai report dùng chung semantic model `instacart` để áp chung RLS và một lịch refresh.
 - Gán tài khoản trường được xác nhận vào vai trò thích hợp tại **Semantic model → Security**. Với người xem App, giới hạn quyền tại audience và giữ chính sách RLS của mô hình.
-- Chụp trang Danh mục khi thử DeptManager A, DeptManager B và Executive. Ghi ngành thấy được trong từng lượt. Hai thành viên xem App bằng tài khoản trường có Pro hoặc trial còn hạn và tự chụp minh chứng.
+- Chụp trang Danh mục khi thử DeptManager A, DeptManager B và Executive. Ghi ngành thấy được trong từng lượt. P3 thực hiện Test as role trong Service với các vai trò cần kiểm. Các thành viên còn lại có thể xem bằng Desktop hoặc PDF theo phân việc hiện hành.
 
-Kết quả quyền truy cập trên Service được ghi sau khi kiểm Test as role. Ảnh trên điện thoại thuộc AD-BI-10.
+## Kiểm chứng App và RLS trên Service ngày 03/12/2026
+
+- [Ảnh workspace](2026-12-03-app-audiences.jpg) xác nhận Org app **Instacart Analytics** và hai audience **Quản lý ngành hàng** và **Ban điều hành**. Hộp thoại Manage access trả đúng một thành viên, **P3 (Admin)**.
+- [Ảnh Test as role DeptManager](2026-12-03-role-dairy-eggs.jpg) cho thấy người đang đăng nhập chỉ thấy ngành **dairy eggs** ở trang Danh mục. [Ảnh Test as role Executive](2026-12-03-role-executive.jpg) cho thấy trang Danh mục có nhiều ngành và doanh thu toàn hệ thống.
+- Thử Test as person với người được ánh xạ vào **produce** trả **Effective permission: None**, **Assigned roles: None**. Visual báo dữ liệu bị hạn chế. Cần xác nhận quyền xem và thành viên DeptManager rồi thử lại.
+- Ảnh trên điện thoại thuộc AD-BI-10.
