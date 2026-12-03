@@ -186,9 +186,11 @@ Trang 2 là đích drill-through (ảnh, giá, Nutri-Score, sản phẩm mua kè
 
 **Xong khi**
 
-- [ ] Drill-through sang trang 2 và nút Back hoạt động
-- [ ] Ảnh hiện cho sản phẩm matched
-- [ ] Dept Orders chỉ dùng khi đã lọc một ngành, có nhãn 'có mặt ngành'
+- [x] Drill-through sang trang 2 và nút Quay lại giữ bộ lọc Danh mục
+- [x] Ảnh hiện cho sản phẩm matched
+- [x] `Dept Orders (có mặt ngành)` chỉ trả số khi còn đúng một nhóm sản phẩm (aisle), theo §3 của hướng dẫn Power BI
+
+[Minh chứng nghiệm thu trên Gold](../../powerbi/evidence/ad-bi-05/README.md).
 
 ### AD-BI-06
 
