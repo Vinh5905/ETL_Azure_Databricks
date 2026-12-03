@@ -253,8 +253,10 @@ Trang 5 cho thấy streaming, độ trễ khác region và chất lượng dữ 
 
 **Xong khi**
 
-- [ ] Trang 5 cập nhật trong Desktop khi pipeline stream chạy
-- [ ] Hiển thị độ trễ cùng và khác region
+- [x] Trang 5 cập nhật trong Desktop khi pipeline stream chạy
+- [x] Hiển thị độ trễ cùng và khác region
+
+[Minh chứng DirectQuery và lượt stream dev](../../powerbi/evidence/ad-bi-07/README.md).
 
 ### AD-BI-08
 
