@@ -31,8 +31,13 @@ Dashboard **Instacart Live** nằm trong workspace `instacart-bi`.
   Đặt bộ lọc **Relative time → in the last → 15 minutes** ngay trên visual.
   Đã dùng **Pin visual** để ghim Line vào Instacart Live ngày 29/11/2026. [Ảnh dashboard có tile Line](evidence/ad-bi-08/2026-11-29-live-line.jpg). Kiểm điểm hiển thị
   trước khi thay thế Line thử cũ.
-- Ghim visual Trang 1 sau khi [AD-BI-04](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/77)
-  bàn giao báo cáo. Chọn **Pin visual** từ báo cáo đã publish.
+- Ngày 03/12/2026, dùng **Pin visual** để ghim **Doanh thu giả lập theo tháng**
+  từ trang **Tổng quan** của báo cáo `instacart` vào dashboard hiện có. Mở lại
+  Instacart Live và xác nhận biểu đồ batch xuất hiện cạnh các tile streaming.
+  [Ảnh dashboard sau khi ghim](evidence/ad-bi-08/2026-12-03-live-batch-and-stream.jpg).
+- POST thử làm Card hiển thị **6 đơn**. Lượt [AD-ST-10](../docs/de/evidence/ad-st-10/2026-11-29-dev-instacart-live.md)
+  xác nhận Card và Line cùng về **17 đơn** sau replay. Ảnh ghim ngày 03/12
+  ghi nhận bố cục dashboard và các điểm lịch sử trên Line.
 
 Sink có thể gửi nhiều tổng tích lũy cho cùng một phút hoặc gửi lại một
 micro-batch. Với hai dòng cùng phút có 3 và 5 đơn, điểm trên Line là 5.
