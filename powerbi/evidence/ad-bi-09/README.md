@@ -16,7 +16,7 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 
 ## Lịch refresh và App
 
-Đã bật lịch refresh **04:00 UTC+7 hằng ngày** cho semantic model `instacart`. Đọc lại cấu hình Service xác nhận lịch bật, một khung giờ 04:00, múi giờ `SE Asia Standard Time` và đủ bảy ngày. Lượt refresh theo lịch đầu tiên chưa đến thời điểm chạy.
+Đã bật lịch refresh **04:00 UTC+7 hằng ngày** cho semantic model `instacart`. Đọc lại cấu hình Service xác nhận lịch bật, một khung giờ 04:00, múi giờ `SE Asia Standard Time` và đủ bảy ngày. Refresh history ghi ba lượt Scheduled đều Completed từ 01/12 đến 03/12. Lượt 03/12 bắt đầu **04:02:08** và hoàn tất **04:17:45 (UTC+7)**. [Ảnh lịch sử refresh](2026-12-03-scheduled-refresh.jpg).
 
 Đã phát hành `Instacart Analytics` dưới dạng **Org app** trong `instacart-bi`. Service liệt kê hai audience **Quản lý ngành hàng** và **Ban điều hành**. Bản Quản lý ngành hàng có bốn trang Tổng quan, Chi tiết sản phẩm, Thời gian mua và Danh mục, dùng chung semantic model Gold `instacart` với báo cáo đầy đủ.
 
@@ -27,4 +27,4 @@ Lượt Refresh đầu tiên trên Service dừng với `ModelRefreshFailed_Cred
 - Gán tài khoản trường được xác nhận vào vai trò thích hợp tại **Semantic model → Security**. Với người xem App, giới hạn quyền tại audience và giữ chính sách RLS của mô hình.
 - Chụp trang Danh mục khi thử DeptManager A, DeptManager B và Executive. Ghi ngành thấy được trong từng lượt. Hai thành viên xem App bằng tài khoản trường có Pro hoặc trial còn hạn và tự chụp minh chứng.
 
-Kết quả quyền truy cập của hai tài khoản được chỉ định, ảnh trên điện thoại và lượt refresh theo lịch sẽ được ghi sau khi xác minh trên Service.
+Kết quả quyền truy cập trên Service được ghi sau khi kiểm Test as role. Ảnh trên điện thoại thuộc AD-BI-10.
