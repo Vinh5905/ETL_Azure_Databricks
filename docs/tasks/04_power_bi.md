@@ -186,9 +186,11 @@ Trang 2 là đích drill-through (ảnh, giá, Nutri-Score, sản phẩm mua kè
 
 **Xong khi**
 
-- [ ] Drill-through sang trang 2 và nút Back hoạt động
-- [ ] Ảnh hiện cho sản phẩm matched
-- [ ] Dept Orders chỉ dùng khi đã lọc một ngành, có nhãn 'có mặt ngành'
+- [x] Drill-through sang trang 2 và nút Quay lại giữ bộ lọc Danh mục
+- [x] Ảnh hiện cho sản phẩm matched
+- [x] `Dept Orders (có mặt ngành)` chỉ trả số khi còn đúng một nhóm sản phẩm (aisle), theo §3 của hướng dẫn Power BI
+
+[Minh chứng nghiệm thu trên Gold](../../powerbi/evidence/ad-bi-05/README.md).
 
 ### AD-BI-06
 
@@ -286,8 +288,8 @@ Tile real-time vài giây cần streaming semantic model kiểu API; push URL ch
 
 **Xong khi**
 
-- [ ] Gửi thử một dòng bằng POST thấy tile đổi số
-- [ ] Dashboard có cả tile real-time và visual batch
+- [x] Gửi thử một dòng bằng POST thấy tile đổi số ([Card hiển thị 6 đơn](../../powerbi/evidence/ad-bi-08/2026-11-29-live-card.jpg))
+- [x] Dashboard có cả tile real-time và visual batch ([ảnh sau khi ghim](../../powerbi/evidence/ad-bi-08/2026-12-03-live-batch-and-stream.jpg))
 
 ### AD-BI-09
 
