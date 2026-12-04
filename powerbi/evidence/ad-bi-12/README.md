@@ -4,15 +4,15 @@ Checklist đối chiếu [Power BI §9](../../../docs/de/07_power_bi.md#9-checkl
 
 | Tiêu chí | Minh chứng hiện có | Còn cần |
 |---|---|---|
-| App, điều hướng, Back, bookmark và drill-through | [Hai audience](../ad-bi-09/README.md), [drill-through và Quay lại](../ad-bi-05/README.md), [kiểm trên điện thoại](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/327) | Kiểm nhanh điều hướng từ App trước khi quay. |
-| Ảnh sản phẩm `matched` | Diced Tomatoes (8670) có ảnh tại [lượt kiểm BI-05](../ad-bi-05/README.md). | Chọn lại sản phẩm này trên App khi diễn tập. |
+| App, điều hướng, Back, bookmark và drill-through | App mở được hai báo cáo và hiện menu bốn trang của bản điều hành. Đã kiểm nút điều hướng, hai bookmark, drill-through và Quay lại trên chính báo cáo nguồn đã publish. | Kiểm lần cuối các thao tác bên trong App khi quay. |
+| Ảnh sản phẩm `matched` | Diced Tomatoes (8670) có ảnh trên báo cáo chính đã publish, khớp [minh chứng BI-05](../ad-bi-05/README.md). | Dùng sản phẩm này khi diễn tập. |
 | RLS | [DeptManager theo `produce` và `dairy eggs`, Executive xem toàn bộ](../ad-bi-09/README.md). | Dùng bộ ảnh BI-09 khi gom minh chứng. |
 | Mobile | Đã chụp năm trang từ báo cáo đã publish bằng Power BI Mobile. [PR #327](https://github.com/Vinh5905/ETL_Azure_Databricks/pull/327) | Chờ merge để đóng #83 và lấy bộ ảnh từ `main`. |
 | Tile live và Auto Page Refresh | [Trang Vận hành tự cập nhật ở dev](../ad-bi-07/README.md), [dashboard đã kiểm tile](../../instacart_live.md). | Quay tile khi phát nốt 5% và kiểm trang Vận hành cùng lượt diễn tập. |
 | Độ trễ cùng và khác region | [Lượt đo ST-09](../../../docs/de/evidence/ad-st-09/2026-11-29-region-latency.md) và [biểu đồ trên Trang Vận hành](../ad-bi-07/README.md). | Dùng số liệu ST-09 khi trình bày. |
-| Tổng Đơn hàng khớp nguồn | Bản publish hiển thị 3.346.083. [Lượt BI-09](../ad-bi-09/README.md) đã đối soát DAX với bảng nhập. | Đối chiếu giá trị với `SUM(orders)` từ `gold.kpi_daily` trong lượt nghiệm thu G4. |
-| PBIP và thông tin đăng nhập | `instacart.pbip` được theo dõi. Kiểm danh sách file và các mẫu thông tin đăng nhập thường gặp trong `powerbi/` ở `aa3917e` chưa thấy `cache.abf`, PBIX, `localSettings.json` hoặc mẫu credential. | Lặp lại kiểm trên diff trước khi mở PR. |
-| Benchmark và chi phí | [Benchmark đủ bốn định dạng](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/62). | Gom ảnh chi phí theo tag và quota vCPU vào bộ minh chứng G4. |
+| Tổng Đơn hàng khớp nguồn | Thẻ Tổng quan trên báo cáo đã publish hiện 3.346.083, khớp tổng từ `kpi_daily` trong bản Import đã kiểm ở [BI-09](../ad-bi-09/README.md). | Đối chiếu trực tiếp với `SUM(orders)` từ `gold.kpi_daily` trong lượt nghiệm thu G4. |
+| PBIP và thông tin đăng nhập | `instacart.pbip` được theo dõi. Kiểm lại các file Git đang theo dõi trong `powerbi/` ngày 04/12. Kết quả không có `cache.abf`, PBIX, `localSettings.json` hoặc nội dung khớp các mẫu chuỗi kết nối, khóa push, JWT và private key đã dùng để rà. | Lặp lại kiểm trên diff trước khi mở PR. |
+| Benchmark và chi phí | [Benchmark đủ bốn định dạng](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/62). Đã gom ảnh [theo `stack`](../../../docs/devops/evidence/2026-11-26_cost_by_stack.png), [theo `owner`](../../../docs/devops/evidence/2026-11-26_cost_by_owner.png), [theo `cost_owner`](../../../docs/devops/evidence/2026-11-26_cost_by_cost_owner.png), [chi phí Sub B](../../../docs/devops/evidence/2026-11-25_sub-b_cost_daily.png) và [quota vCPU](../../../docs/devops/evidence/2026-11-26_quota_vcpu.png) từ [báo cáo AD-OPS-28](../../../docs/devops/chi_phi_quota.md). | Ghi rõ kỳ đo trong báo cáo. Ảnh quota lưu mốc Sub A, cần kiểm quota Sub D trước lượt demo. |
 
 ## Dọn workspace trước demo
 
@@ -21,6 +21,11 @@ Ngày 04/12/2026, đã kiểm nội dung của hai audience trong App và đối
 Đã xóa dashboard `AD-BI-01 Streaming Test`, report và semantic model `AD-BI-01_DirectQuery_APR_Test`, cùng streaming semantic model `ad-bi-01-stream-test`. Kiểm lại danh sách workspace sau khi xóa xác nhận cả bốn mục đã biến mất.
 
 Sau khi tải lại, App `Instacart Analytics` vẫn mở được với hai audience, báo cáo chính `instacart` hiển thị 3.346.083 đơn hàng, và `Instacart Live` vẫn có ba tile **Orders – latest minute**, **Đơn hàng theo phút – 15 phút gần nhất** và **Doanh thu giả lập theo tháng**.
+
+## Kiểm điều hướng và ảnh sản phẩm trên Service
+
+- Từ Tổng quan, dùng nút điều hướng sang Thời gian mua và Danh mục. Hai bookmark **Theo ngày** và **Theo giờ** lần lượt hiện biểu đồ xu hướng và ma trận đơn theo thứ, giờ.
+- Từ Danh mục, chọn `canned goods` và `canned jarred vegetables`. KPI hiện 246.655 đơn. Drill-through tới Diced Tomatoes (8670) thấy ảnh sản phẩm và đọc đầy đủ `Không áp dụng` ở Khuyến mãi, `Chưa có dữ liệu` ở NOVA. Nút **Quay lại** giữ nhóm đã chọn và giá trị 246.655.
 
 ## Diễn tập 95/5
 
