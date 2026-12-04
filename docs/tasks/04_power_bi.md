@@ -352,7 +352,7 @@ Rubric yêu cầu responsive mobile: mỗi trang có bố cục dọc riêng, ki
 
 **Xong khi**
 
-- [ ] Đủ 4 trang có mobile layout và ảnh chụp
+- [x] Đủ 4 trang có mobile layout và ảnh chụp
 
 ### AD-BI-11
 
