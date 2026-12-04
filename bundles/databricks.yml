@@ -133,8 +133,8 @@ targets:
       # Mỗi lần hub được tạo lại sau lượt đọc trước, mở PR đổi mã này trước khi chạy
       # lại stream prod. g1 đã đọc hub ngày 28/11; mã dưới là hub tạo lúc 13:07 UTC 04/12.
       eh_generation: g20261204_130703z
-      # Diễn tập demo 95/5 (AD-BI-12): stream chạy liên tục và đẩy số đếm sang
-      # Instacart Live. Lịch stream giữ PAUSED. Sau buổi diễn tập, dừng pipeline
-      # và đưa hai cờ về "false" qua PR.
-      stream_continuous: "true"
-      enable_power_bi_push: "true"
+      # Diễn tập 95/5 (AD-BI-12) đã xong ngày 04/12: pipeline đã dừng, Event Hubs đã tắt.
+      # Hai cờ về "false". Lần demo sau: bật lại Event Hubs, đổi eh_generation, rồi mở PR
+      # bật hai cờ.
+      stream_continuous: "false"
+      enable_power_bi_push: "false"
