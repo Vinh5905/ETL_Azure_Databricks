@@ -4,8 +4,8 @@ Checklist đối chiếu [Power BI §9](../../../docs/de/07_power_bi.md#9-checkl
 
 | Tiêu chí | Minh chứng hiện có | Còn cần |
 |---|---|---|
-| App, điều hướng, Back, bookmark và drill-through | App mở được hai báo cáo và hiện menu bốn trang của bản điều hành. Đã kiểm nút điều hướng, hai bookmark, drill-through và Quay lại trên chính báo cáo nguồn đã publish. | Kiểm lần cuối các thao tác bên trong App khi quay. |
-| Ảnh sản phẩm `matched` | Diced Tomatoes (8670) có ảnh trên báo cáo chính đã publish, khớp [minh chứng BI-05](../ad-bi-05/README.md). | Dùng sản phẩm này khi diễn tập. |
+| App, điều hướng, Back, bookmark và drill-through | Đã kiểm menu App, nút điều hướng, hai bookmark, drill-through và Quay lại bên trong App `Instacart Analytics`. [Drill-through](2026-12-04-app-drill-through.jpg) và [Quay lại](2026-12-04-app-back.jpg). | Đã đạt. |
+| Ảnh sản phẩm `matched` | Diced Tomatoes (8670) có ảnh trên báo cáo chính đã publish, đã kiểm [trong App](2026-12-04-app-drill-through.jpg). | Đã đạt. |
 | RLS | [DeptManager theo `produce` và `dairy eggs`, Executive xem toàn bộ](../ad-bi-09/README.md). | Dùng bộ ảnh BI-09 khi gom minh chứng. |
 | Mobile | Đã chụp năm trang từ báo cáo đã publish bằng Power BI Mobile. #327 đã merge và #83 đã đóng. [Bộ ảnh BI-10](../ad-bi-10/README.md) | Đã đạt. |
 | Tile live và Auto Page Refresh | [Trang Vận hành tự cập nhật ở dev](../ad-bi-07/README.md). [Diễn tập 95/5 trên prod](2026-12-04-demo-95-5.md) đã gửi đủ 131.209 sự kiện. Tile đổi từ `4K` xuống `82`, còn mốc Gold Vận hành giữ `13:41 UTC`. | Chưa có bằng chứng tile tăng và trang Vận hành tự cập nhật trong cùng lượt prod. |
@@ -22,9 +22,9 @@ Ngày 04/12/2026, đã kiểm nội dung của hai audience trong App và đối
 
 Sau khi tải lại, App `Instacart Analytics` vẫn mở được với hai audience, báo cáo chính `instacart` hiển thị 3.346.083 đơn hàng, và `Instacart Live` vẫn có ba tile **Orders – latest minute**, **Đơn hàng theo phút – 15 phút gần nhất** và **Doanh thu giả lập theo tháng**.
 
-## Kiểm điều hướng và ảnh sản phẩm trên Service
+## Kiểm điều hướng và ảnh sản phẩm trong App
 
-- Từ Tổng quan, dùng nút điều hướng sang Thời gian mua và Danh mục. Hai bookmark **Theo ngày** và **Theo giờ** lần lượt hiện biểu đồ xu hướng và ma trận đơn theo thứ, giờ.
+- Trong App `Instacart Analytics`, mở báo cáo điều hành. Từ Tổng quan, dùng menu App sang Thời gian mua rồi dùng nút điều hướng trên báo cáo sang Danh mục. Hai bookmark **Theo ngày** và **Theo giờ** lần lượt hiện biểu đồ xu hướng và ma trận đơn theo thứ, giờ.
 - Từ Danh mục, chọn `canned goods` và `canned jarred vegetables`. KPI hiện 246.655 đơn. Drill-through tới Diced Tomatoes (8670) thấy ảnh sản phẩm và đọc đầy đủ `Không áp dụng` ở Khuyến mãi, `Chưa có dữ liệu` ở NOVA. Nút **Quay lại** giữ nhóm đã chọn và giá trị 246.655.
 
 ## Diễn tập 95/5
