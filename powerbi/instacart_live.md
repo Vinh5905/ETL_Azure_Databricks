@@ -23,14 +23,19 @@ Dashboard **Instacart Live** nằm trong workspace `instacart-bi`.
 
 - **Orders – latest minute** dùng Card từ **Custom Streaming Data**,
   chọn `instacart_rt` và trường `orders`. Sink ST-10 gửi phút mới nhất sau cùng.
-- **Orders by minute – last 15 minutes** dùng Line chart từ report
+- **Đơn hàng theo phút – 15 phút gần nhất** là tile **Max of orders** được
+  giữ lại và đổi tên. Tile mở report **Instacart Live – Orders by minute**
   kết nối semantic model `instacart_rt` có dữ liệu lịch sử. Trong Line chart,
   chọn `RealTimeData[minute]` cho trục X dưới dạng trường UTC gốc, bỏ Date Hierarchy.
   Chọn `RealTimeData[orders]` ở trục Y và đặt cách tổng hợp **Maximum**.
   Tương đương DAX `MAX ( RealTimeData[orders] )` theo từng phút.
   Đặt bộ lọc **Relative time → in the last → 15 minutes** ngay trên visual.
-  Đã dùng **Pin visual** để ghim Line vào Instacart Live ngày 29/11/2026. [Ảnh dashboard có tile Line](evidence/ad-bi-08/2026-11-29-live-line.jpg). Kiểm điểm hiển thị
-  trước khi thay thế Line thử cũ.
+  Đã xác minh [cấu hình bộ lọc của visual nguồn](evidence/ad-bi-08/instacart-live-line-filter.jpg)
+  trước khi đổi tên tile. Khi dọn dashboard không gửi sự kiện mới để đo lại
+  thời điểm các điểm rời cửa sổ 15 phút.
+- Gỡ tile streaming thử **Orders by minute – last 15 minutes**. Sau khi tải lại,
+  dashboard còn Card, một Line và biểu đồ doanh thu batch.
+  [Ảnh dashboard sau khi dọn](evidence/ad-bi-08/instacart-live-one-line.jpg).
 - Ngày 03/12/2026, dùng **Pin visual** để ghim **Doanh thu giả lập theo tháng**
   từ trang **Tổng quan** của báo cáo `instacart` vào dashboard hiện có. Mở lại
   Instacart Live và xác nhận biểu đồ batch xuất hiện cạnh các tile streaming.
@@ -91,7 +96,3 @@ gửi chung trong một POST qua Entra ID và API trả **HTTP 200**. Lúc 01:11
 29/11 theo giờ Việt Nam, lượt cuối gửi một dòng khi dashboard đang mở. API
 trả **HTTP 200** và Card hiển thị **6**.
 [Ảnh Card ở lượt cuối](evidence/ad-bi-08/2026-11-29-live-card.jpg)
-
-Đường Push URL của ST10 còn chờ lượt chạy thử ST-10: pipeline dev đọc
-`kv/pbi-push-url` qua scope `kv` và POST qua Push URL. Visual batch Trang 1 vẫn
-chờ AD-BI-04.

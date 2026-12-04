@@ -321,9 +321,9 @@ Chỉ P3 có Pro nên RLS kiểm bằng Test as role trên Service; người kh�
 
 **Xong khi**
 
-- [ ] Người A và người B thấy trang 4 khác nhau, Executive thấy hết (có ảnh)
-- [ ] Scheduled refresh chạy thành công một lần
-- [ ] Workspace chỉ có P3, không ai cần thêm giấy phép Pro
+- [x] Người A và người B thấy trang 4 khác nhau, Executive thấy hết ([ảnh nghiệm thu](../../powerbi/evidence/ad-bi-09/README.md))
+- [x] Scheduled refresh chạy thành công ([ảnh Refresh history](../../powerbi/evidence/ad-bi-09/2026-12-03-scheduled-refresh.jpg))
+- [x] Workspace chỉ có P3, không ai cần thêm giấy phép Pro để nghiệm thu bằng Test as role
 
 ### AD-BI-10
 
