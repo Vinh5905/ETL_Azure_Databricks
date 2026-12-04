@@ -130,6 +130,11 @@ targets:
       # pipeline stream prod đã tạo hai bảng stream và đã chạy create_views.sql.
       enable_baskets: "true"
       enable_gold_fact: "true"
-      # Prod chưa từng đọc Event Hubs nên g1 là checkpoint mới. Mỗi lần hub được tạo lại
-      # sau lượt đọc đầu, mở PR đổi mã này trước khi chạy lại stream prod.
-      eh_generation: g1
+      # Mỗi lần hub được tạo lại sau lượt đọc trước, mở PR đổi mã này trước khi chạy
+      # lại stream prod. g1 đã đọc hub ngày 28/11; mã dưới là hub tạo lúc 13:07 UTC 04/12.
+      eh_generation: g20261204_130703z
+      # Diễn tập demo 95/5 (AD-BI-12): stream chạy liên tục và đẩy số đếm sang
+      # Instacart Live. Lịch stream giữ PAUSED. Sau buổi diễn tập, dừng pipeline
+      # và đưa hai cờ về "false" qua PR.
+      stream_continuous: "true"
+      enable_power_bi_push: "true"
