@@ -14,6 +14,14 @@ Checklist đối chiếu [Power BI §9](../../../docs/de/07_power_bi.md#9-checkl
 | PBIP và thông tin đăng nhập | `instacart.pbip` được theo dõi. Kiểm danh sách file và các mẫu thông tin đăng nhập thường gặp trong `powerbi/` ở `aa3917e` chưa thấy `cache.abf`, PBIX, `localSettings.json` hoặc mẫu credential. | Lặp lại kiểm trên diff trước khi mở PR. |
 | Benchmark và chi phí | [Benchmark đủ bốn định dạng](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/62). | Gom ảnh chi phí theo tag và quota vCPU vào bộ minh chứng G4. |
 
+## Dọn workspace trước demo
+
+Ngày 04/12/2026, đã kiểm nội dung của hai audience trong App và đối chiếu sơ đồ phụ thuộc trong `instacart-bi`. Dashboard `AD-BI-01 Streaming Test` lấy dữ liệu từ `ad-bi-01-stream-test`. Semantic model `AD-BI-01_DirectQuery_APR_Test` chỉ có report thử cùng tên ở downstream. Dashboard `Instacart Live` lấy dữ liệu từ hai nhánh riêng là `instacart` và `instacart_rt` qua các báo cáo tương ứng.
+
+Đã xóa dashboard `AD-BI-01 Streaming Test`, report và semantic model `AD-BI-01_DirectQuery_APR_Test`, cùng streaming semantic model `ad-bi-01-stream-test`. Kiểm lại danh sách workspace sau khi xóa xác nhận cả bốn mục đã biến mất.
+
+Sau khi tải lại, App `Instacart Analytics` vẫn mở được với hai audience, báo cáo chính `instacart` hiển thị 3.346.083 đơn hàng, và `Instacart Live` vẫn có ba tile **Orders – latest minute**, **Đơn hàng theo phút – 15 phút gần nhất** và **Doanh thu giả lập theo tháng**.
+
 ## Diễn tập 95/5
 
 1. Khi #83 đã đóng, đối chiếu trạng thái pipeline và quota với nhóm. Chốt thời điểm chạy đủ cả hai lô trong vòng đời của cùng namespace Event Hubs. Dùng [runbook AD-ST-07](../../../docs/de/06_van_hanh_chay_lai.md#61-phát-lại-toàn-bộ-tập-train-ad-st-07) và [quy trình stream prod](../../../docs/de/04_streaming.md#5-chế-độ-chạy).
