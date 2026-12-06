@@ -48,7 +48,7 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 
 `check_detail` ở cả ba run ghi `itemsets_equal=True; single_consequent_rules_equal=True`. Để kiểm support bậc 1 ở cấp product, đếm mỗi item một lần cho mỗi giỏ trên toàn bộ 3.214.874 giỏ `prior` v1 rồi nối đầy đủ theo `idx` với `item_index.freq_prior`. Cả 49.677 item khớp tuyệt đối, 0 item lệch và chênh lệch tuyệt đối tối đa bằng 0 (statement `01f1ebed-bbeb-1e78-b1dc-a4549f87ad5f`; số giỏ ở statement `01f1ebed-c3fb-1c02-84d0-e7ba07a9fcad`).
 
-**Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Đây là bằng chứng trên ba lưới/cấp đã chạy, không phải chứng minh tổng quát cho mọi dữ liệu hay ngưỡng. Kết quả ủng hộ việc xem MLlib FP-Growth là exhaustive trong phạm vi E1; cần dùng E2 để đối chiếu hiệu năng trước khi kết luận DATID có còn là lựa chọn duy nhất khi cần đủ luật.
+**Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Trong phạm vi ba cấu hình ở bảng trên, MLlib FP-Growth cho tập kết quả đầy đủ như DATID và DApriori. Khi tái lập kết quả này trên Instacart, có thể chọn thuật toán theo thời gian và RSS ở cấu hình cần chạy. E2 cho thấy thứ hạng hiệu năng thay đổi theo cấp và MinSupport (statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`).
 
 ### DS-1 · Một điểm đo trên product
 
@@ -96,7 +96,7 @@ Khi tăng từ 321.030 giao dịch (10%) lên 6.429.748 (200%), trung vị thờ
 
 ![E5: speedup và hiệu suất so với 1 core, theo cấp product và aisle](figures/e5-speedup-efficiency.png)
 
-Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Ở cấp product 25%, speedup trên 4 core chỉ đạt **0,91–0,96×**. Dataset nhỏ hơn có thể khiến chi phí điều phối và các bước xử lý trên driver chiếm tỷ trọng lớn hơn, nhưng bộ đo này chưa tách thời gian từng bước để định lượng nguyên nhân. Hình dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
+Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Nếu dùng mô hình Amdahl với 4 core, phần thời gian hiệu dụng không tăng tốc tính bằng `(4 / S₄ − 1) / 3`, lần lượt xấp xỉ **42%, 43% và 77%**. Tỷ lệ này gộp cả ảnh hưởng điều phối, đồng bộ và xử lý tuần tự. DApriori và DATID có bước sinh ứng viên `apriori_gen` và thu kết quả đếm về driver. Bộ đo thời gian toàn lượt chưa tách phần driver. Ở cấp product 25%, speedup 4 core chỉ đạt **0,91–0,96×**, cho thấy tăng core ở cấu hình này không bù được chi phí phát sinh. Hình và các phép tính dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
 
 ### E7 · Chất lượng gợi ý trên holdout
 
