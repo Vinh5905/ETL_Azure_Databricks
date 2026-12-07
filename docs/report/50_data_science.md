@@ -48,7 +48,7 @@ Quy tắc đã được cố định trước khi xem kết quả E7:
 
 `check_detail` ở cả ba run ghi `itemsets_equal=True; single_consequent_rules_equal=True`. Để kiểm support bậc 1 ở cấp product, đếm mỗi item một lần cho mỗi giỏ trên toàn bộ 3.214.874 giỏ `prior` v1 rồi nối đầy đủ theo `idx` với `item_index.freq_prior`. Cả 49.677 item khớp tuyệt đối, 0 item lệch và chênh lệch tuyệt đối tối đa bằng 0 (statement `01f1ebed-bbeb-1e78-b1dc-a4549f87ad5f`; số giỏ ở statement `01f1ebed-c3fb-1c02-84d0-e7ba07a9fcad`).
 
-**Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Đây là bằng chứng trên ba lưới/cấp đã chạy, không phải chứng minh tổng quát cho mọi dữ liệu hay ngưỡng. Kết quả ủng hộ việc xem MLlib FP-Growth là exhaustive trong phạm vi E1; cần dùng E2 để đối chiếu hiệu năng trước khi kết luận DATID có còn là lựa chọn duy nhất khi cần đủ luật.
+**Tính exhaustive của MLlib:** E1 cho kết quả khớp về itemset và luật một vế phải ở cả ba cấp (`check_passed = true`). Trong phạm vi ba cấu hình ở bảng trên, MLlib FP-Growth cho tập kết quả đầy đủ như DATID và DApriori. Khi tái lập kết quả này trên Instacart, có thể chọn thuật toán theo thời gian và RSS ở cấu hình cần chạy. E2 cho thấy thứ hạng hiệu năng thay đổi theo cấp và MinSupport (statement `01f1ec5b-77f7-1094-b7f2-3f3a0f314f2a`).
 
 ### DS-1 · Một điểm đo trên product
 
@@ -96,7 +96,7 @@ Khi tăng từ 321.030 giao dịch (10%) lên 6.429.748 (200%), trung vị thờ
 
 ![E5: speedup và hiệu suất so với 1 core, theo cấp product và aisle](figures/e5-speedup-efficiency.png)
 
-Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Ở cấp product 25%, speedup trên 4 core chỉ đạt **0,91–0,96×**. Dataset nhỏ hơn có thể khiến chi phí điều phối và các bước xử lý trên driver chiếm tỷ trọng lớn hơn, nhưng bộ đo này chưa tách thời gian từng bước để định lượng nguyên nhân. Hình dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
+Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Nếu dùng mô hình Amdahl với 4 core, phần thời gian hiệu dụng không tăng tốc tính bằng `(4 / S₄ − 1) / 3`, lần lượt xấp xỉ **42%, 43% và 77%**. Tỷ lệ này gộp cả ảnh hưởng điều phối, đồng bộ và xử lý tuần tự. DApriori và DATID có bước sinh ứng viên `apriori_gen` và thu kết quả đếm về driver. Bộ đo thời gian toàn lượt chưa tách phần driver. Ở cấp product 25%, speedup 4 core chỉ đạt **0,91–0,96×**, cho thấy tăng core ở cấu hình này không bù được chi phí phát sinh. Hình và các phép tính dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
 
 ### E7 · Chất lượng gợi ý trên holdout
 
@@ -117,6 +117,8 @@ Hình E7 dùng số liệu từ run holdout `1086376174301715` trên 62.232 đơ
 Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đầu trong bốn cấu hình đạt coverage đơn từ 50%. HitRate@10 có bù món phổ biến cao hơn baseline **1,34 điểm phần trăm** trên validation. Chỉ dùng luật cho HitRate@10 **18,87%**, thấp hơn popularity **4,04 điểm phần trăm**. Hai số đo lần lượt phản ánh hành vi API và đóng góp riêng của luật.
 
 Job `305984365212896` đăng ký cấu hình này thành `instacart.ml.basket_rules@champion`, phiên bản 1. Trên cùng 62.132 đơn test, HitRate@10 của champion có bù món phổ biến cao hơn popularity **1,39 điểm phần trăm**. Khi chỉ dùng luật, champion thấp hơn popularity **3,97 điểm phần trăm HitRate@10**, **0,43 điểm Precision@10** và **1,40 điểm Recall@10**. Đối chiếu dùng các cột `rule_only_*` của champion và các chỉ số chính của dòng popularity tại `eval_part = 'test'`, `k = 10`, statement `01f1ecb1-0872-16e4-bc4d-2d0df3974832`. Lượt chạy lại đánh giá E7 giữ đúng 9 dòng validation và 2 dòng baseline, với 0 khóa trùng ở statement `01f1ec7c-4407-11b5-9d3f-2895ec4291af`.
+
+Sau khi triển khai `main` có #314 trên sandbox Sub C, run `359907498817795` hoàn tất. Task champion `594314014172610` tải model theo URI phiên bản **2** và dự đoán đúng 10 sản phẩm khác nhau cho giỏ mẫu trước khi ghi bảng champion và chuyển alias. Unity Catalog xác nhận `@champion` trỏ phiên bản **2**. Statement `01f1f20a-f36c-1ae3-aa68-be97aab79bd3` xác nhận `ml.champion` có đúng **một dòng**, cùng run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8` và MinConfidence 0,1. Statement `01f1f20a-f5a0-1ea2-b7eb-ab4e862abd1f` xác nhận các chỉ số validation và test trong bảng trên giữ nguyên.
 
 ### Cách tổng hợp lưới E2–E5
 
