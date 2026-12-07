@@ -118,6 +118,8 @@ Cặp 0,001 / 0,1, run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8`, dẫn đ�
 
 Job `305984365212896` đăng ký cấu hình này thành `instacart.ml.basket_rules@champion`, phiên bản 1. Trên cùng 62.132 đơn test, HitRate@10 của champion có bù món phổ biến cao hơn popularity **1,39 điểm phần trăm**. Khi chỉ dùng luật, champion thấp hơn popularity **3,97 điểm phần trăm HitRate@10**, **0,43 điểm Precision@10** và **1,40 điểm Recall@10**. Đối chiếu dùng các cột `rule_only_*` của champion và các chỉ số chính của dòng popularity tại `eval_part = 'test'`, `k = 10`, statement `01f1ecb1-0872-16e4-bc4d-2d0df3974832`. Lượt chạy lại đánh giá E7 giữ đúng 9 dòng validation và 2 dòng baseline, với 0 khóa trùng ở statement `01f1ec7c-4407-11b5-9d3f-2895ec4291af`.
 
+Sau khi triển khai `main` có #314 trên sandbox Sub C, run `359907498817795` hoàn tất. Task champion `594314014172610` tải model theo URI phiên bản **2** và dự đoán đúng 10 sản phẩm khác nhau cho giỏ mẫu trước khi ghi bảng champion và chuyển alias. Unity Catalog xác nhận `@champion` trỏ phiên bản **2**. Statement `01f1f20a-f36c-1ae3-aa68-be97aab79bd3` xác nhận `ml.champion` có đúng **một dòng**, cùng run key `9886ac6b8989263d93e2d92253ceaabd80e8f0e8` và MinConfidence 0,1. Statement `01f1f20a-f5a0-1ea2-b7eb-ab4e862abd1f` xác nhận các chỉ số validation và test trong bảng trên giữ nguyên.
+
 ### Cách tổng hợp lưới E2–E5
 
 - Tính trung vị trên các lần `ok`, ghi riêng số lần `timeout` trong ba lần lặp để thể hiện giới hạn. Với lưới aisle ở MinSupport thấp và k không giới hạn, số lần timeout giúp đối chiếu tác động của ngưỡng với bài báo.
