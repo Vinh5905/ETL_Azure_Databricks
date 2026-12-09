@@ -1,0 +1,59 @@
+table association_rules
+
+	column antecedent_names
+		dataType: string
+		sourceColumn: antecedent_names
+		summarizeBy: none
+
+	column consequent_names
+		dataType: string
+		sourceColumn: consequent_names
+		summarizeBy: none
+
+	column antecedent_product_ids
+		dataType: string
+		sourceColumn: antecedent_product_ids
+		summarizeBy: none
+
+	column consequent_product_ids
+		dataType: string
+		sourceColumn: consequent_product_ids
+		summarizeBy: none
+
+	column antecedent_size
+		dataType: int64
+		sourceColumn: antecedent_size
+		summarizeBy: none
+
+	column consequent_product_id
+		dataType: int64
+		sourceColumn: consequent_product_id
+		summarizeBy: none
+
+	column support
+		dataType: double
+		sourceColumn: support
+		summarizeBy: none
+		formatString: 0.00%
+
+	column confidence
+		dataType: double
+		sourceColumn: confidence
+		summarizeBy: none
+		formatString: 0.00%
+
+	column lift
+		dataType: double
+		sourceColumn: lift
+		summarizeBy: none
+
+	partition association_rules = m
+		mode: import
+		source =
+			let
+			    Sample = #table(type table [antecedent_names = nullable text, consequent_names = nullable text, antecedent_product_ids = nullable text, consequent_product_ids = nullable text, antecedent_size = nullable number, consequent_product_id = nullable number, support = nullable number, confidence = nullable number, lift = nullable number], {}),
+			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Schema, "association_rules"),
+			    ArraysAsText = Table.TransformColumns(Source, {{"antecedent_product_ids", each if Value.Is(_, type list) then Text.FromBinary(Json.FromValue(_)) else _, type nullable text}, {"consequent_product_ids", each if Value.Is(_, type list) then Text.FromBinary(Json.FromValue(_)) else _, type nullable text}}),
+			    Typed = Table.TransformColumnTypes(ArraysAsText, {{"antecedent_names", type text}, {"consequent_names", type text}, {"antecedent_product_ids", type text}, {"consequent_product_ids", type text}, {"antecedent_size", Int64.Type}, {"consequent_product_id", Int64.Type}, {"support", type number}, {"confidence", type number}, {"lift", type number}}, "en-US")
+			in
+			    Typed

@@ -1,0 +1,108 @@
+table experiment_metrics
+
+	column experiment
+		dataType: string
+		sourceColumn: experiment
+		summarizeBy: none
+
+	column platform
+		dataType: string
+		sourceColumn: platform
+		summarizeBy: none
+
+	column algo
+		dataType: string
+		sourceColumn: algo
+		summarizeBy: none
+
+	column grain
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	column sweep
+		dataType: string
+		sourceColumn: sweep
+		summarizeBy: none
+
+	column scale_pct
+		dataType: int64
+		sourceColumn: scale_pct
+		summarizeBy: none
+
+	column top_n
+		dataType: int64
+		sourceColumn: top_n
+		summarizeBy: none
+
+	column cores
+		dataType: int64
+		sourceColumn: cores
+		summarizeBy: none
+
+	column n_itemsets
+		dataType: int64
+		sourceColumn: n_itemsets
+		summarizeBy: none
+
+	column n_rules_single
+		dataType: int64
+		sourceColumn: n_rules_single
+		summarizeBy: none
+
+	column n_rules_all
+		dataType: int64
+		sourceColumn: n_rules_all
+		summarizeBy: none
+
+	column n_ok
+		dataType: int64
+		sourceColumn: n_ok
+		summarizeBy: none
+
+	column n_timeout
+		dataType: int64
+		sourceColumn: n_timeout
+		summarizeBy: none
+
+	column min_support
+		dataType: double
+		sourceColumn: min_support
+		summarizeBy: none
+		formatString: 0.00%
+
+	column wall_s
+		dataType: double
+		sourceColumn: wall_s
+		summarizeBy: none
+
+	column peak_mem_mb
+		dataType: double
+		sourceColumn: peak_mem_mb
+		summarizeBy: none
+
+	column spill_mb
+		dataType: double
+		sourceColumn: spill_mb
+		summarizeBy: none
+
+	column speedup
+		dataType: double
+		sourceColumn: speedup
+		summarizeBy: none
+
+	column efficiency
+		dataType: double
+		sourceColumn: efficiency
+		summarizeBy: none
+		formatString: 0.00%
+
+	partition experiment_metrics = m
+		mode: import
+		source =
+			let
+			    Sample = #table(type table [experiment = nullable text, platform = nullable text, algo = nullable text, grain = nullable text, sweep = nullable text, scale_pct = nullable number, top_n = nullable number, cores = nullable number, n_itemsets = nullable number, n_rules_single = nullable number, n_rules_all = nullable number, n_ok = nullable number, n_timeout = nullable number, min_support = nullable number, wall_s = nullable number, peak_mem_mb = nullable number, spill_mb = nullable number, speedup = nullable number, efficiency = nullable number], {}),
+			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Schema, "experiment_metrics"),
+			    Typed = Table.TransformColumnTypes(Source, {{"experiment", type text}, {"platform", type text}, {"algo", type text}, {"grain", type text}, {"sweep", type text}, {"scale_pct", Int64.Type}, {"top_n", Int64.Type}, {"cores", Int64.Type}, {"n_itemsets", Int64.Type}, {"n_rules_single", Int64.Type}, {"n_rules_all", Int64.Type}, {"n_ok", Int64.Type}, {"n_timeout", Int64.Type}, {"min_support", type number}, {"wall_s", type number}, {"peak_mem_mb", type number}, {"spill_mb", type number}, {"speedup", type number}, {"efficiency", type number}}, "en-US")
+			in
+			    Typed

@@ -1,0 +1,96 @@
+table holdout_metrics
+
+	column run_key
+		dataType: string
+		sourceColumn: run_key
+		summarizeBy: none
+
+	column eval_part
+		dataType: string
+		sourceColumn: eval_part
+		summarizeBy: none
+
+	column k
+		dataType: int64
+		sourceColumn: k
+		summarizeBy: none
+
+	column n_eval
+		dataType: int64
+		sourceColumn: n_eval
+		summarizeBy: none
+
+	column min_confidence
+		dataType: double
+		sourceColumn: min_confidence
+		summarizeBy: none
+		formatString: 0.00%
+
+	column hit_rate_at_k
+		dataType: double
+		sourceColumn: hit_rate_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column precision_at_k
+		dataType: double
+		sourceColumn: precision_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column recall_at_k
+		dataType: double
+		sourceColumn: recall_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column order_coverage
+		dataType: double
+		sourceColumn: order_coverage
+		summarizeBy: none
+		formatString: 0.00%
+
+	column catalog_coverage
+		dataType: double
+		sourceColumn: catalog_coverage
+		summarizeBy: none
+		formatString: 0.00%
+
+	column rule_only_hit_rate_at_k
+		dataType: double
+		sourceColumn: rule_only_hit_rate_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column rule_only_precision_at_k
+		dataType: double
+		sourceColumn: rule_only_precision_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column rule_only_recall_at_k
+		dataType: double
+		sourceColumn: rule_only_recall_at_k
+		summarizeBy: none
+		formatString: 0.00%
+
+	column rule_only_catalog_coverage
+		dataType: double
+		sourceColumn: rule_only_catalog_coverage
+		summarizeBy: none
+		formatString: 0.00%
+
+	column evaluated_at
+		dataType: dateTime
+		sourceColumn: evaluated_at
+		summarizeBy: none
+
+	partition holdout_metrics = m
+		mode: import
+		source =
+			let
+			    Sample = #table(type table [run_key = nullable text, eval_part = nullable text, k = nullable number, n_eval = nullable number, min_confidence = nullable number, hit_rate_at_k = nullable number, precision_at_k = nullable number, recall_at_k = nullable number, order_coverage = nullable number, catalog_coverage = nullable number, rule_only_hit_rate_at_k = nullable number, rule_only_precision_at_k = nullable number, rule_only_recall_at_k = nullable number, rule_only_catalog_coverage = nullable number, evaluated_at = nullable datetime], {}),
+			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Schema, "holdout_metrics"),
+			    Typed = Table.TransformColumnTypes(Source, {{"run_key", type text}, {"eval_part", type text}, {"k", Int64.Type}, {"n_eval", Int64.Type}, {"min_confidence", type number}, {"hit_rate_at_k", type number}, {"precision_at_k", type number}, {"recall_at_k", type number}, {"order_coverage", type number}, {"catalog_coverage", type number}, {"rule_only_hit_rate_at_k", type number}, {"rule_only_precision_at_k", type number}, {"rule_only_recall_at_k", type number}, {"rule_only_catalog_coverage", type number}, {"evaluated_at", type datetime}}, "en-US")
+			in
+			    Typed

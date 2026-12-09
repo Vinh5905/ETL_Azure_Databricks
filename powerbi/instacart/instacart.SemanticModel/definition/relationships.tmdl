@@ -34,3 +34,12 @@ relationship 60558568-4bf3-5591-be20-c70f34278c0a
 relationship 06c1be14-fbcf-4ed6-905b-e0d8b484fb5e
 	fromColumn: pair_partner.product_id
 	toColumn: product_360.product_id
+
+relationship 01d76c46-017e-5e5b-b24a-1eaf488fed8c
+	fromColumn: recommendations.product_id
+	toColumn: product_360.product_id
+
+relationship 3b6985bd-99b6-54c0-b873-8c792248c822
+	fromColumn: association_rules.consequent_product_id
+	toColumn: product_360.product_id
+	isActive: false
