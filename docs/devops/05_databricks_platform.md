@@ -75,12 +75,13 @@ resource "databricks_service_principal" "ci" {
 
 # G5: danh tính của Azure Function gợi ý (tạo ở 10-core). Chỉ cần quyền gọi endpoint (CAN_QUERY,
 # cấp trong bundle `bundles/serving`); không cấp cluster, không cấp quyền dữ liệu.
+# workspace_access = true để token của SP gọi được REST API của workspace (invocations).
 resource "databricks_service_principal" "func" {
   application_id             = sensitive(local.core.func_identity_client_id)
   display_name               = "sp-func-recommend"
   allow_cluster_create       = false
   databricks_sql_access      = false
-  workspace_access           = false
+  workspace_access           = true
   force                      = true
 }
 ```

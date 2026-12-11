@@ -103,11 +103,14 @@ resource "databricks_service_principal" "ci" {
 }
 
 # G5: danh tính của Azure Function gợi ý (tạo ở 10-core). Chỉ cần quyền gọi endpoint (CAN_QUERY,
-# cấp trong DAB serving_ds.yml); không cấp cluster, không cấp quyền dữ liệu.
+# cấp ở target prod của bundles/serving); không cấp cluster, không cấp quyền dữ liệu.
+# workspace_access = true: thiếu entitlement này thì token Entra của SP không gọi được REST API của
+# workspace, kể cả /serving-endpoints/.../invocations đã có CAN_QUERY (func-deploy 11/12 nhận 502).
+# Entitlement này không mở thêm quyền dữ liệu nào, giống sp-test-bi bên dưới.
 resource "databricks_service_principal" "func" {
   application_id        = sensitive(local.core.func_identity_client_id)
   display_name          = "sp-func-recommend"
-  workspace_access      = false
+  workspace_access      = true
   databricks_sql_access = false
   allow_cluster_create  = false
   force                 = true
