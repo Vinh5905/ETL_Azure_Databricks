@@ -13,8 +13,9 @@ roles = {
 # SP CI cũ mất đăng nhập lúc chuyển subscription (docs/devops/chuyen_sang_sub_d.md §4).
 uc_managers = ["p1"]
 
-# AD-DE-23 (#59): SP sp-test-bi chỉ có vai bi, vì không thành viên nào chỉ có vai bi. Lần thử đầu
-# ngày 29/11 (gold đọc được, silver bị chặn), sau đó đã tắt. Bật lại tạm cho AD-DS-22 (#107): đọc
-# được bốn view DS trong gold, đọc ml.experiment_runs bị chặn. Thử xong đặt lại false để gỡ SP và
-# grant (docs/devops/05_databricks_platform.md bước 5).
-enable_bi_test_sp = true
+# AD-DE-23 (#59): SP sp-test-bi chỉ có vai bi, vì không thành viên nào chỉ có vai bi. Đã thử hai lần:
+# 29/11 cho #59 (gold đọc được, silver bị chặn) và 12/12 cho AD-DS-22 #107 (bốn view DS trong gold
+# đọc được, ml.experiment_runs bị chặn). Tắt để gỡ SP và grant (docs/devops/05_databricks_platform.md
+# bước 5). Lưu ý khi bật lại: rule set tạo cùng lượt apply với SP có thể lỗi "Not authorized" lần
+# đầu vì vai Manager của CI chưa kịp có hiệu lực; chạy lại job thất bại là qua.
+enable_bi_test_sp = false
