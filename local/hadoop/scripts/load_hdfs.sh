@@ -8,6 +8,7 @@ source_root="${1:-/data/ds/v1}"
 target_root=/ds/v1/product
 block_size=8388608
 manifest=$(python3 "$script_dir/export_manifest.py" "$source_root")
+manifest=${manifest//$'\r'/}
 
 put_shard() {
   local source=$1 target=$2
