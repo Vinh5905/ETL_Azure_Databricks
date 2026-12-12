@@ -11,6 +11,10 @@ if [[ -z "$output" || ! "$min_count" =~ ^[1-9][0-9]*$ || ! "$max_k" =~ ^[1-3]$ ]
   echo 'Cần output HDFS, min_count >= 1 và 1 <= max_k <= 3' >&2
   exit 2
 fi
+if hdfs dfs -test -e "$output"; then
+  echo "Cần thư mục output HDFS mới: $output" >&2
+  exit 2
+fi
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 python3 - "$work/ml.zip" <<'PY'
