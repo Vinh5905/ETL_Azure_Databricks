@@ -25,7 +25,7 @@ for scale in 10 25 50 100; do
   target="$stage/product/scale=$scale"
   mkdir -p -- "$target"
   azcopy copy "$endpoint/product/scale=$scale" "$target" \
-    --as-subdir=false --include-pattern='*.txt' --recursive=false
+    --as-subdir=false --include-pattern='*.txt' --recursive=true
 done
 azcopy copy "$endpoint/_manifest.json" "$stage/manifest-after.json"
 cmp "$stage/_manifest.json" "$stage/manifest-after.json"
