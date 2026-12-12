@@ -168,6 +168,13 @@ def measure(row: dict, n_tx: int, machine: str) -> dict:
     start = time.monotonic()
     if impl == "mr":
         limits = [f"-Dmapreduce.job.running.{task}.limit={cores}" for task in ("map", "reduce")]
+        # NodeManager có 12 GiB. Chừa đủ RAM cho ApplicationMaster khi 8 task cùng chạy.
+        limits += [
+            "-Dmapreduce.map.memory.mb=1280",
+            "-Dmapreduce.reduce.memory.mb=1280",
+            "-Dmapreduce.map.java.opts=-Xmx1024m",
+            "-Dmapreduce.reduce.java.opts=-Xmx1024m",
+        ]
         item_log = command(
             [
                 "hadoop",
