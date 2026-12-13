@@ -84,6 +84,7 @@ services:
       - ../../data/ds:/data/ds:ro
       - ../../src/mapreduce/target:/work/jars:ro
       - ../../src/ml/local:/work/spark:ro
+      - ../../src/ml:/work/source/ml:ro
       - ./scripts:/work/scripts:ro
       - ./results:/work/results
 

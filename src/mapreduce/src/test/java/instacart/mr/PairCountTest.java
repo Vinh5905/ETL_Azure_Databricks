@@ -96,6 +96,19 @@ public class PairCountTest {
     return Files.readAllLines(outputDir.resolve("part-r-00000"), StandardCharsets.UTF_8);
   }
 
+  @Test
+  public void aprioriPrunesInfrequentSubsetsAndCountsThroughK3() throws Exception {
+    Path input = testDir.resolve("apriori-input.txt");
+    Path output = testDir.resolve("apriori");
+    Files.write(input, List.of("0 1 2 2", "0 1 2", "0 1", "2 9"), StandardCharsets.UTF_8);
+    int status = ToolRunner.run(new Configuration(clusterConf), new AprioriMR(),
+        new String[] {input.toUri().toString(), output.toUri().toString(), "2", "3"});
+    assertEquals(0, status);
+    assertEquals(List.of("0\t3", "1\t3", "2\t3"), readPartFile(output.resolve("k=1")));
+    assertEquals(List.of("0,1\t3", "0,2\t2", "1,2\t2"), readPartFile(output.resolve("k=2")));
+    assertEquals(List.of("0,1,2\t2"), readPartFile(output.resolve("k=3")));
+  }
+
   private static Map<Long, Long> readPackedPairs(Path outputDir) throws IOException {
     Map<Long, Long> pairs = new HashMap<>();
     for (String line : readPartFile(outputDir)) {
