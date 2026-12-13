@@ -25,6 +25,15 @@ table recommendations
 		dataType: double
 		sourceColumn: lift
 		summarizeBy: none
+		formatString: 0.00
+
+	column recommended_product_name =
+			COALESCE (
+			    LOOKUPVALUE ( product_360[product_name], product_360[product_id], recommendations[recommended_product_id] ),
+			    FORMAT ( recommendations[recommended_product_id], "0" )
+			)
+		dataType: string
+		summarizeBy: none
 
 	partition recommendations = m
 		mode: import
