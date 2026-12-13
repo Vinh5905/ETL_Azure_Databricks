@@ -1,0 +1,34 @@
+-- AD-BI-11 · Sau Refresh Gold, chạy trên cùng một phiên bản dữ liệu.
+-- Chạy lần lượt trong ngữ cảnh Executive và DeptManager đã được ánh xạ.
+-- Kiểm tra riêng trang Danh mục bằng View as, xóa slicer trước khi so sánh.
+-- Executive thấy đủ ngành. DeptManager chỉ thấy ngành và quầy được cấp.
+-- Cả hai vai phải thấy cùng số luật, cấu hình và kết quả holdout.
+-- Gợi ý theo sản phẩm chịu lọc ngành, tối đa 10 dòng mỗi sản phẩm.
+EVALUATE
+ROW (
+    "Số ngành", COALESCE ( COUNTROWS ( dim_department ), 0 ),
+    "Số quầy", COALESCE ( COUNTROWS ( dim_aisle ), 0 ),
+    "Số sản phẩm", COALESCE ( COUNTROWS ( product_360 ), 0 ),
+    "Số luật", COALESCE ( COUNTROWS ( association_rules ), 0 ),
+    "Số gợi ý", COALESCE ( COUNTROWS ( recommendations ), 0 ),
+    "Số cấu hình", COALESCE ( COUNTROWS ( experiment_metrics ), 0 ),
+    "Số kết quả holdout", COALESCE ( COUNTROWS ( holdout_metrics ), 0 ),
+    "Gợi ý tối đa mỗi sản phẩm",
+        COALESCE (
+            MAXX (
+                VALUES ( recommendations[product_id] ),
+                CALCULATE ( COUNTROWS ( recommendations ) )
+            ),
+            0
+        )
+)
+
+-- Đối chiếu danh sách ngành với phạm vi được cấp và bộ lọc trên trang Danh mục.
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_department[department_id],
+    dim_department[department],
+    "Sản phẩm", COALESCE ( COUNTROWS ( product_360 ), 0 ),
+    "Gợi ý", COALESCE ( COUNTROWS ( recommendations ), 0 )
+)
+ORDER BY dim_department[department_id]
