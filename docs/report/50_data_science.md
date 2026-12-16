@@ -1,6 +1,6 @@
 # Khai phá tập mục phổ biến và gợi ý giỏ hàng
 
-> Quy tắc chọn champion được ghi trước khi chạy E7. E6/Hadoop local được để cho đợt sau.
+> Quy tắc chọn champion được ghi trước khi chạy E7.
 
 ## Mục tiêu và thiết kế
 
@@ -98,6 +98,20 @@ Khi tăng từ 321.030 giao dịch (10%) lên 6.429.748 (200%), trung vị thờ
 
 Ở cấp aisle, ba thuật toán đạt speedup lần lượt **1,78×, 1,75× và 1,21×** trên 4 core, tương ứng hiệu suất **44,4%, 43,8% và 30,3%**. DApriori và DATID ở cấp này nhanh nhất tại 2 core. Nếu dùng mô hình Amdahl với 4 core, phần thời gian hiệu dụng không tăng tốc tính bằng `(4 / S₄ − 1) / 3`, lần lượt xấp xỉ **42%, 43% và 77%**. Tỷ lệ này gộp cả ảnh hưởng điều phối, đồng bộ và xử lý tuần tự. DApriori và DATID có bước sinh ứng viên `apriori_gen` và thu kết quả đếm về driver. Bộ đo thời gian toàn lượt chưa tách phần driver. Ở cấp product 25%, speedup 4 core chỉ đạt **0,91–0,96×**, cho thấy tăng core ở cấu hình này không bù được chi phí phát sinh. Hình và các phép tính dùng trung vị ba lượt từ statement `01f1ec6c-cf4a-1777-a337-826621ae2a80`.
 
+### E6 · MapReduce và Spark trên cụm YARN local
+
+E6 đếm cặp sản phẩm trên cùng tập giỏ prior v1 trong HDFS với MinSupport 0,001. Ba bản cài đặt gồm Hadoop MapReduce, Spark DataFrame và Spark RDD. Mỗi cấu hình đo ba lần trên cùng một máy. Nhánh quy mô dùng 8 core và các mức 10%, 25%, 50%, 100%, 200%. Mức 200% gồm hai bản sao của tập 100%. Nhánh speedup giữ quy mô 100% và thay đổi 1, 2, 4, 8 core. Hai nhánh đo độc lập tại 100%/8 core. Mỗi lượt đối chiếu số cặp và count của từng cặp với hai bản còn lại.
+
+| Nhóm biểu đồ | Trục và phép đo |
+|---|---|
+| Quy mô dữ liệu | Trung vị thời gian đầu cuối theo quy mô ở 8 core. Mỗi đường ứng với một cách cài đặt trên cùng máy. |
+| Speedup và hiệu suất | Trung vị thời gian ở 1 core chia cho trung vị tại n core, trong cùng cách cài đặt ở quy mô 100%. Hiệu suất bằng speedup chia cho n. |
+| Ghi đĩa trung gian | So các cấu hình cùng nhánh và số core. MapReduce lấy `FILE_BYTES_WRITTEN` cộng `HDFS_BYTES_WRITTEN` của pha đếm item. Spark lấy tổng `shuffleWriteBytes` của các stage hoàn tất. Các số đếm phản ánh phạm vi ghi khác nhau của hai hệ thống. |
+
+Phép kiểm bổ sung chạy AprioriMR và DApriori trên cùng đầu vào với `k ≤ 3`, đối chiếu tập mục cùng count theo từng bậc. AprioriMR ghi đầu ra mỗi bậc vào HDFS để bậc sau đọc. DApriori đọc giỏ qua RDD, phân phối ứng viên và thực hiện shuffle để cộng count. Số byte HDFS trung gian của AprioriMR lấy từ các bậc trước bậc cuối đã chạy. Số byte Spark lấy từ History của ứng dụng DApriori. Khi báo cáo, ghi rõ job ID theo bậc, Spark application ID và cấu hình máy cho phép tái lập. Cách đo chi tiết nằm ở [hướng dẫn Hadoop local](../ds/03_hadoop_mapreduce_local.md).
+
+Các hình và kết luận định lượng chờ 81 phép đo đã đối soát ở [AD-DS-15](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/100) và hai số đo byte của [AD-DS-16](https://github.com/Vinh5905/ETL_Azure_Databricks/issues/101). Kết luận thời gian E6 dùng các lượt chạy trên cùng cụm local. Các kết luận E1–E5 dùng dữ liệu Databricks.
+
 ### E7 · Chất lượng gợi ý trên holdout
 
 Ba lượt FP-Growth product 100% tạo 1.811, 590 và 92 dòng luật ở các MinSupport 0,001, 0,002 và 0,005. Từ ba bộ luật này, chấm 9 tổ hợp trên 62.232 đơn validation. Baseline popularity được chấm trên cùng 62.232 đơn validation và 62.132 đơn test.
@@ -129,7 +143,6 @@ Sau khi triển khai `main` có #314 trên sandbox Sub C, run `359907498817795` 
 ## Giới hạn và hướng mở rộng
 
 - Các job chạy tuần tự trong quota sandbox 4 vCPU; số đo phản ánh cấu hình này.
-- E6 (Hadoop MapReduce/Spark on YARN local) đang tạm gác; chưa đưa so sánh E6 vào kết luận hiện tại.
 - Hướng mở rộng gồm DECLAT và YAFIM như mô tả trong [tổng quan DS](../ds/00_tong_quan_ds.md).
 
 ## Tài liệu tham khảo
