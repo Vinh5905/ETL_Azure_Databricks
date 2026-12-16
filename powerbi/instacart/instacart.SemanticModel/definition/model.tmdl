@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["DbxServer", "DbxHttpPath", "Catalog", "Schema", "dim_date", "dim_department", "product_360", "kpi_daily", "kpi_by_dow_hour", "department_sales", "product_pair_counts", "pair_partner", "bi_user_access", "stream_kpi_1m", "dq_results", "reconciliation", "streaming_latency", "latency_st09", "dim_aisle", "_Measures"]
+annotation PBI_QueryOrder = ["DbxServer", "DbxHttpPath", "Catalog", "Schema", "dim_date", "dim_department", "product_360", "kpi_daily", "kpi_by_dow_hour", "department_sales", "product_pair_counts", "pair_partner", "bi_user_access", "stream_kpi_1m", "dq_results", "reconciliation", "streaming_latency", "latency_st09", "dim_aisle", "_Measures", "association_rules", "recommendations", "experiment_metrics", "holdout_metrics"]
 
 ref table dim_date
 ref table dim_department
@@ -29,6 +29,10 @@ ref table streaming_latency
 ref table latency_st09
 ref table dim_aisle
 ref table _Measures
+ref table association_rules
+ref table recommendations
+ref table experiment_metrics
+ref table holdout_metrics
 
 ref cultureInfo en-US
 

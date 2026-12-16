@@ -1,0 +1,46 @@
+table recommendations
+
+	column product_id
+		dataType: int64
+		sourceColumn: product_id
+		summarizeBy: none
+
+	column recommended_product_id
+		dataType: int64
+		sourceColumn: recommended_product_id
+		summarizeBy: none
+
+	column rank
+		dataType: int64
+		sourceColumn: rank
+		summarizeBy: none
+
+	column confidence
+		dataType: double
+		sourceColumn: confidence
+		summarizeBy: none
+		formatString: 0.00%
+
+	column lift
+		dataType: double
+		sourceColumn: lift
+		summarizeBy: none
+		formatString: 0.00
+
+	column recommended_product_name =
+			COALESCE (
+			    LOOKUPVALUE ( product_360[product_name], product_360[product_id], recommendations[recommended_product_id] ),
+			    FORMAT ( recommendations[recommended_product_id], "0" )
+			)
+		dataType: string
+		summarizeBy: none
+
+	partition recommendations = m
+		mode: import
+		source =
+			let
+			    Sample = #table(type table [product_id = nullable number, recommended_product_id = nullable number, rank = nullable number, confidence = nullable number, lift = nullable number], {}),
+			    Source = if DbxServer = "(sample)" then Sample else GetDatabricksTable(Schema, "recommendations"),
+			    Typed = Table.TransformColumnTypes(Source, {{"product_id", Int64.Type}, {"recommended_product_id", Int64.Type}, {"rank", Int64.Type}, {"confidence", type number}, {"lift", type number}}, "en-US")
+			in
+			    Typed
